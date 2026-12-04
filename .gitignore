@@ -1,0 +1,18 @@
+.DS_Store
+__pycache__/
+.vercel/
+video_edit/
+# engine outputs (runs, fixtures, spend ledger) stay local
+engine/netform/runs/
+engine/netform/fixtures/
+engine/netform/study/*
+!engine/netform/study/soi_frozen.json
+engine/netform/feasibility/
+engine/netform/spend_ledger.jsonl*
+engine/netform_regimes/runs/
+engine/netform_regimes/fixtures/
+engine/netform_regimes/rescue_fixtures/
+engine/netform_regimes/study/
+engine/netform_regimes/PROMPTS.md
+*.egg-info/
+.venv/

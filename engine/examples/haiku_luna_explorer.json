@@ -1,0 +1,45 @@
+{
+ "schema": "shape-of-inquiry-run-config/0",
+ "world": {
+  "labs": 8,
+  "rounds": 40,
+  "trials_per_round": 10,
+  "private_archive_trials": 10,
+  "known_rate": 0.5,
+  "uncertain_rate_if_better": 0.525,
+  "uncertain_rate_if_worse": 0.475,
+  "uncertain_method_is": "better",
+  "prior_on_better": 0.5
+ },
+ "network": {
+  "kind": "everyone_reads_everyone",
+  "posts_may_pass_on_received_records": true
+ },
+ "incentive": {
+  "kind": "assigned_explorer",
+  "labs": 1,
+  "rounds": [
+   6,
+   15
+  ],
+  "assigned_method": "uncertain"
+ },
+ "roster": [
+  {
+   "engine_alias": "haiku",
+   "model": "claude-haiku-5-5",
+   "provider": "anthropic",
+   "labs": 4
+  },
+  {
+   "engine_alias": "luna",
+   "model": "gpt-6-luna",
+   "provider": "openai",
+   "labs": 4
+  }
+ ],
+ "settings": {
+  "effort": "low",
+  "max_output_tokens": 16000
+ }
+}

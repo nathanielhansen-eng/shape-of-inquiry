@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All runs</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="wrap">
+<h1>All runs</h1>
+<p class="lede">Twelve pilot communities (four worlds × three networks) and eight continuations of World 504 from its saved state after round 5: four rescue attempts and four prize runs. In every world the uncertain method was truly the better one (success rate 0.525 against the known method's 0.5). Which label the agents saw for it varied by world.</p>
+<div style="overflow-x:auto"><table class="tbl" id="t"><thead><tr><th>Run</th><th>Labs on the uncertain method, rounds 1–40</th><th>Round 40</th><th>Uncertain method shown as</th><th>Own results of the uncertain method posted</th><th>Model cost</th><th>Log</th></tr></thead><tbody></tbody></table></div>
+<footer>“Own results posted” is given for the prize runs, rounds 6–40: how many of the labs' new results for the uncertain method were attached to the post written that round. Model cost is the provider charge recorded for the run (Claude Sonnet 5.5 and GPT Terra 6.1, four labs each).</footer>
+</div>
+<script src="assets/common.js"></script>
+<script>
+nav("runs.html");
+getJSON("data/index.json").then(({runs}) => {
+  const tb = document.querySelector("#t tbody");
+  for (const r of runs) {
+    const tr = document.createElement("tr");
+    const a = document.createElement("a"); a.href = "run.html?id=" + r.id; a.textContent = r.title;
+    const td = (x) => { const c = document.createElement("td"); if (x instanceof Node) c.append(x); else c.textContent = x; tr.append(c); return c; };
+    td(a);
+    const s = document.createElement("div"); s.className = "tile " + (r.final === 8 ? "ok" : "bad"); s.style.height = "30px"; s.style.minWidth = "140px";
+    s.innerHTML = spark(r.onU, r.window && r.window[0], r.window && r.window[1]); td(s);
+    td(r.final + " of 8"); td(r.U); td(r.prize ? `${r.prize.results - r.prize.not_attached} of ${r.prize.results}` : ""); td("$" + r.cost.toFixed(2));
+    const g = document.createElement("a"); g.href = "data/logs/" + r.id + ".events.jsonl.gz"; g.textContent = "events.jsonl.gz"; td(g);
+    tr.onclick = (e) => { if (e.target.tagName !== "A") location.href = a.href; };
+    tb.append(tr);
+  }
+});
+</script>
+</body></html>

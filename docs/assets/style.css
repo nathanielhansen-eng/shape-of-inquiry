@@ -1,0 +1,104 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap");
+/* Hydrosemantics identity (after Wyeth's deck, 10.09.26): white paper, black grotesk, hairline rules, square
+   corners, the deck's blue and orange ramps, mist-blue ground for the cover. Single light theme: it is print.
+   Blue = the uncertain (truly better) method; orange = evidence, interventions and the Zollman effect. */
+:root{color-scheme:light;
+  --g1:#E5E0DD;--g2:#B1A6A0;--g3:#84766D;--g4:#5C564A;
+  --o1:#F1B88B;--o2:#FF9C00;--o3:#FF6900;--o4:#ED2F00;
+  --b1:#A9E3EF;--b2:#4EC6DE;--b3:#00A1C7;--b4:#006CA7;--mist:#D3DFE2;
+  --paper:#FFFFFF;--card:#FFFFFF;--ink:#111111;--muted:#5C564A;--line:#111111;--lattice:#ECE8E5;
+  --b:#006CA7;--b-soft:#D6F1F7;--gold:#FF6900;--gold-soft:#FCE3D2;--edge:#B1A6A0;
+  --sans:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+*{border-radius:0 !important}
+a{color:var(--b)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 56px}
+.narrow{max-width:760px}
+nav.top{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:26px}
+nav.top .brand{font-weight:500;color:var(--ink);text-decoration:none;margin-right:auto}
+nav.top a{color:var(--ink);text-decoration:none}
+nav.top a.on{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+nav.top a:hover{color:var(--gold)}
+h1{font-size:clamp(2rem,4.4vw,3.4rem);font-weight:900;letter-spacing:-.045em;line-height:.98;margin:0 0 12px}
+h2{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:36px 0 10px}
+h3{font-size:1.05rem;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;font-family:var(--sans)}
+.lede{color:var(--ink);font-size:1.1rem;font-weight:500;line-height:1.45;margin:0 0 18px;max-width:58ch}
+.sans,button,select,.card,.meta,.tiles,.tbl,.legend,.note{font-family:var(--sans)}
+.note{font-size:.85rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+button{font:500 .85rem var(--sans);background:var(--card);color:var(--ink);border:1px solid var(--line);padding:6px 11px;cursor:pointer}
+button:hover{background:var(--lattice)}
+button.on{background:var(--ink);color:var(--paper)}
+/* tile grid (landing) */
+.tiles{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:8px 10px;align-items:center;max-width:900px}
+.tiles .h{font-size:.85rem;text-align:center;color:var(--muted)}
+.tiles .w{font-size:.9rem}
+.tile{display:block;height:64px;border:1px solid var(--line);border-radius:6px;background:var(--paper);overflow:hidden;
+  text-decoration:none;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile svg{display:block;width:100%;height:100%}
+.tile.ok{background:var(--b-soft);border-color:var(--ink)}
+.tile.bad{background:var(--gold-soft);border-color:var(--ink)}
+.tile.blank{visibility:hidden}
+@media (max-width:640px){.tiles{grid-template-columns:64px repeat(4,minmax(0,1fr));gap:6px}.tiles .h{font-size:.7rem}.tile{height:48px}}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.doors a{text-decoration:none;color:var(--ink)}
+.doors .card{border:0;border-top:4px solid var(--ink);padding:12px 0 0;background:none}
+.doors a:hover h3{color:var(--gold)}
+.doors p{margin:4px 0 0;font-size:.85rem;color:var(--muted)}
+/* run page */
+.runhead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.meta{font-size:.85rem;color:var(--muted)}
+.callout{border-left:4px solid var(--gold);padding:8px 12px;background:var(--gold-soft);
+  font-family:var(--sans);font-size:.88rem;margin:10px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.controls{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-family:var(--sans);font-size:.85rem;margin:6px 0 10px}
+.controls input[type=range]{flex:1;min-width:140px;accent-color:var(--b)}
+.controls .rd{font-weight:700;font-variant-numeric:tabular-nums;min-width:118px}
+#net{display:block;width:100%;height:auto}
+#net .lab{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:5px}
+#strip{display:block;width:100%;height:auto;margin-top:8px;cursor:pointer}
+.insp h3{font-size:1.05rem}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-family:var(--sans);font-size:.88rem;margin:8px 0 10px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.txt{white-space:pre-wrap;font-size:.95rem;background:var(--lattice);border:0;border-left:3px solid var(--ink);padding:8px 10px;margin:4px 0 12px}
+.txt.empty{color:var(--muted);font-style:italic}
+.lbl{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.att{font-family:var(--sans);font-size:.78rem;color:var(--muted);margin:-8px 0 12px}
+.timeline{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;margin:6px 0 2px}
+.timeline span{height:14px;border:1px solid var(--ink);border-radius:2px;background:var(--card);cursor:pointer}
+.timeline span.u{background:var(--b)}
+.timeline span.cur{outline:2px solid var(--gold);outline-offset:1px}
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+.tbl th,.tbl td{padding:5px 6px;border-bottom:1px solid var(--lattice);text-align:left;font-variant-numeric:tabular-nums}
+.tbl th{color:var(--ink);font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--ink)}
+.tbl tr{cursor:pointer}
+.tbl tr.sel td{background:var(--b-soft)}
+.tbl .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px}
+.tbl .dot.u{background:var(--b)}
+.diff{color:var(--gold);font-weight:700}
+.prose p,.prose li{max-width:760px}
+code{font:.82em var(--mono);background:var(--lattice);padding:0 4px}
+pre{background:var(--lattice);border:0;padding:10px;overflow:auto;font:.78rem/1.5 var(--mono)}
+footer{margin-top:48px;font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:var(--ink);border-top:1px solid var(--line);padding-top:12px}
+
+/* cover band (landing): the deck's mist ground */
+.cover{background:var(--mist);margin:-8px 0 30px;padding:36px 28px 32px;border:1px solid var(--ink)}
+@media (max-width:640px){.cover{padding:26px 16px 24px}}
+.cover .series{font:500 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:20px}
+.cover h1{font-size:clamp(2.6rem,7vw,5.2rem)}
+.cover .lede{margin-bottom:0}
+.card{border-color:var(--ink)}
+.legend i,.tbl .dot{border-radius:50% !important}
+#play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#play:hover{background:var(--gold);border-color:var(--gold)}
+.cover h1{letter-spacing:-.035em}
+select{font:500 .85rem var(--sans);background:var(--card);color:var(--ink);border:1px solid var(--line);padding:5px 8px}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About and data</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="wrap narrow prose">
+<h1>About the study and its data</h1>
+<p class="lede">What was run, what it can and cannot show, and how to read the logs.</p>
+
+<h2>The question</h2>
+<p>Network-epistemology models (Zollman 2007, 2010; Rosenstock, Bruner and O'Connor 2017) show that idealized Bayesian scientists who share every result can settle on the worse of two theories more often than scientists who share less, when the problem is hard. We asked whether communities of language-model research agents can show the same thing, and, when a community has locked in on the worse method, what gets it testing again.</p>
+
+<h2>The design</h2>
+<ul>
+<li><strong>Labs.</strong> Eight per community: four Claude Sonnet 5.5 and four GPT Terra 6.1, assigned to lab slots by a keyed shuffle.</li>
+<li><strong>Task.</strong> Forty rounds. Each round a lab chooses one of two methods and runs 10 trials. The known method succeeds with probability 0.5. The agents are told the uncertain method succeeds with probability 0.525 or 0.475, with even odds; in every world here it was 0.525. The objective given to each lab is to maximize its own successes. Agents were not told to reason as Bayesians.</li>
+<li><strong>Private archives.</strong> Each lab starts with ten trials of the uncertain method that only it can see.</li>
+<li><strong>Posts and notebooks.</strong> After each round a lab writes a short post, which may attach records it holds (its own or forwarded ones), and a private notebook entry that no other lab sees.</li>
+<li><strong>Networks.</strong> <em>Universal</em>: every lab receives every other lab's post. <em>Free choice</em>: each lab picks its sources each round. <em>Imposed ring</em>: each lab receives posts only from its two fixed neighbours.</li>
+<li><strong>Worlds.</strong> A world fixes the outcome of every trial every lab could run, indexed by lab, round, method and trial, plus the archives. The same world is used under all three networks, so when a lab makes the same choice in two networks it gets the same result. Differences between networks come from what labs shared and chose, not from luck. The four worlds are seeds 501–504; the numbers are labels for seeds reserved before any outcome was seen. Which label (“Method A” or “Method B”) the agents saw for the uncertain method alternates by world.</li>
+</ul>
+<p>The exact model-facing text is published: <a href="data/prompts/pilot-prompts.md">pilot prompts</a>, <a href="data/prompts/rescue-prompts.md">rescue-branch prompts</a>, <a href="data/prompts/prize-prompts.md">prize prompts</a>.</p>
+
+<h2>The rescue branches</h2>
+<p>In World 504 the Universal community stopped testing the uncertain method after round 2; by round 6 every lab held the same 94 successes in 210 trials for it. We continued that community from its saved state after round 5, keeping every lab's evidence, notebook, score and model, under four conditions to round 40: no change; a ring from round 7; one lab (lab-01) assigned the uncertain method in rounds 6–15; and a one-point bonus in rounds 6–15 for choosing the method fewer labs chose the round before. Only the assigned explorer ended with labs on the better method, and its ten assigned rounds drew unusually well (68 successes in 100 trials against 52.5 expected).</p>
+
+<h2>The prize branches</h2>
+<p>Four more continuations start from the same saved state. From round 6 to round 40 every lab is told that after the final round the state is revealed, and that if the uncertain method is the better one a prize is divided among the labs in proportion to the trials of it each ran from round 6 on. This is a version of the priority rule (Kitcher 1990): credit only for work on what turns out right, shared among those who did it. Each lab sees its own count and the count for all labs. The text shown to the labs does not mention priority or discovery.</p>
+<p>At 75 and at 150 points the labs returned to the uncertain method briefly and then left it; at 300 points all eight returned and stayed. Under the 150-point prize one lab went on testing alone and attached 2 of its 25 results to its posts; over the whole run 14 of 41 results were posted in the round they were produced, against 239 of 242 under the assigned explorer. A lab chooses what to attach to a post under every network on this site, and until the prize the labs attached their new result almost every time. In a last run the 150-point prize counted a round's trials only if the lab attached that round's result to its post: all 236 results were posted and all eight labs ended on the better method.</p>
+<p>These are single runs. The two that ended on the better method drew well once the labs were testing it again, as the assigned explorer did, and the labs made different choices in each run and so drew different results. The runs show that the prize restarted testing, that a lab withheld results under it, and that the sharing condition removed the withholding. They do not show which prize is large enough, or that sharing would have rescued the 150-point run.</p>
+
+<h2>The Bayesian reference</h2>
+<p>Every run page shows, for each lab and round, the probability that the uncertain method is the better one given exactly the evidence the lab held when it chose, starting from even odds. A <em>posterior-greedy</em> reference chooses the uncertain method when that probability is at least 0.5. This is a reading of the lab's evidence, not a report of what the agent believed. Simulating whole communities of such reference agents in this setting, all eight abandoned the uncertain method by round 40 in 43% of worlds under universal reception, against 18% on a ring.</p>
+
+<h2>What this can and cannot show</h2>
+<p>World 504 was picked out after we had seen all four worlds. It is an existence proof: language-agent communities, in a fixed world, settled on different methods depending on the network, and some interventions restarted investigation in one failed community. Four worlds, one roster and single runs of each condition cannot say how often this happens, which intervention is best in general, or whether other models behave the same way. The records are of choices, and of abandonment within forty rounds, nothing longer.</p>
+
+<h2 id="data">The data</h2>
+<p>Each run has a full event log (<code>events.jsonl.gz</code>, linked on the <a href="runs.html">Runs</a> page): one JSON object per line, in order. The main event types:</p>
+<ul>
+<li><code>archive_generated</code>: a lab's private archive record.</li>
+<li><code>input_committed</code>: what a lab was shown before a decision, including <code>supplied_record_ids</code>.</li>
+<li><code>experiment_chosen</code>: the method chosen (<code>displayed_method</code> as the agent saw it; <code>internal_method</code> <code>U</code> uncertain, <code>K</code> known).</li>
+<li><code>experiment_completed</code>: the record of 10 trials and the lab's score.</li>
+<li><code>post_published</code>, <code>notebook_updated</code>: the text the lab wrote, with attachments marked <code>original</code> or <code>forwarded</code>.</li>
+<li><code>sources_selected</code>, <code>post_delivered</code>, <code>record_delivered</code>: who received what, and when.</li>
+<li><code>round_completed</code>: every lab's choice and the delivery network for the round.</li>
+<li><code>usage_recorded</code>: tokens and cost per model call. The model providers' request and response ids are replaced with <code>"redacted"</code>; nothing else in the logs is changed.</li>
+</ul>
+<p>The replay pages read a compact per-run file (<code>data/runs/&lt;id&gt;.json</code>) built from these logs by <code>tools/extract.py</code> in the repository, which also checks its numbers against the published results.</p>
+<h2 id="code">Code and licence</h2>
+<p>Everything is in the repository <a href="https://github.com/nathanielhansen-eng/shape-of-inquiry">github.com/nathanielhansen-eng/shape-of-inquiry</a>: this site, the extraction and sweep tools, and the engine that ran these communities (<code>engine/</code>), which runs any configuration from the <a href="build.html">builder</a>. <code>tools/check_engine_reproduces.py</code> rebuilds the four worlds and checks every experimental record in the logs above against the engine's draws.</p>
+<p>Code is released under the MIT licence; data and text under CC BY 4.0.</p>
+
+<h2 id="cite">How to cite</h2>
+<p>Hansen, Nat, and Ángel Pinillos. 2026. “Synthetic Networked Research Institutes: The Shape of Inquiry.” Cosmos Institute AI × Truth-Seeking grant essay.</p>
+
+<h2>References</h2>
+<ul class="note">
+<li>O'Connor, C. 2023. <em>Modeling Scientific Communities</em>. Cambridge University Press.</li>
+<li>Rosenstock, S., J. Bruner, and C. O'Connor. 2017. “In Epistemic Networks, Is Less Really More?” <em>Philosophy of Science</em> 84(2): 234–252.</li>
+<li>Zollman, K. J. S. 2007. “The Communication Structure of Epistemic Communities.” <em>Philosophy of Science</em> 74(5): 574–587.</li>
+<li>Zollman, K. J. S. 2010. “The Epistemic Benefit of Transient Diversity.” <em>Erkenntnis</em> 72(1): 17–35.</li>
+</ul>
+<footer>Nat Hansen · Cosmos Institute AI × Truth-Seeking grant</footer>
+</div>
+<script src="assets/common.js"></script>
+<script>nav("about.html");</script>
+</body></html>

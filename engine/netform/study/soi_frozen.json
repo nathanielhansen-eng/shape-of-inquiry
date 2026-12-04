@@ -1,0 +1,1567 @@
+{
+ "freeze_version": "soi-freeze/1",
+ "study_id": "shape-of-inquiry/v1+a1",
+ "frozen_at": "2026-11-17T15:16:23",
+ "frozen_by": "Nat Hansen, 17 November 2026",
+ "calibration_id": "899828e8beb8459432dcd667983b3aff37bf5ef2573c4a36d535fa22f7a9750e",
+ "study_family_id": "ad97931de373ce1128e715ecb8299bd759aa83a18a34d5cb980067db11c0984a",
+ "plan": {
+  "plan_version": "soi-plan/1",
+  "study_id": "shape-of-inquiry/v1+a1",
+  "phase": "main",
+  "blocks": 10,
+  "seed_namespace": "soi_main",
+  "calibration_id": "899828e8beb8459432dcd667983b3aff37bf5ef2573c4a36d535fa22f7a9750e",
+  "delta_hard": 0.025,
+  "delta_easy": 0.1,
+  "roster": {
+   "sonnet": 4,
+   "terra": 4
+  },
+  "requests_before_retries": 12800,
+  "block_table": [
+   {
+    "block_id": 14,
+    "execution_position": 1,
+    "true_state": "worse",
+    "seed_namespace": "soi_main",
+    "seed_index": 14,
+    "environmental_seed": 51000014,
+    "u_label": "Method A",
+    "known_label": "Method B",
+    "cell_order": [
+     "cell-a",
+     "cell-b",
+     "cell-d",
+     "cell-c"
+    ],
+    "assignments_sha256": "4e485f107cbbf3c2019dc1be9c82b6ab800b8664d47bd584dcd1ed49b807584f"
+   },
+   {
+    "block_id": 18,
+    "execution_position": 2,
+    "true_state": "better",
+    "seed_namespace": "soi_main",
+    "seed_index": 18,
+    "environmental_seed": 51000018,
+    "u_label": "Method A",
+    "known_label": "Method B",
+    "cell_order": [
+     "cell-a",
+     "cell-b",
+     "cell-d",
+     "cell-c"
+    ],
+    "assignments_sha256": "1ec15aeb0293970b240b0088e9631b5556b4434a84efd2e79de154e4962ace28"
+   },
+   {
+    "block_id": 11,
+    "execution_position": 3,
+    "true_state": "better",
+    "seed_namespace": "soi_main",
+    "seed_index": 11,
+    "environmental_seed": 51000011,
+    "u_label": "Method A",
+    "known_label": "Method B",
+    "cell_order": [
+     "cell-c",
+     "cell-d",
+     "cell-b",
+     "cell-a"
+    ],
+    "assignments_sha256": "bdf74c911704654e10fd3ff416e26d65d1a271f366336688f29170c090186cf7"
+   },
+   {
+    "block_id": 19,
+    "execution_position": 4,
+    "true_state": "worse",
+    "seed_namespace": "soi_main",
+    "seed_index": 19,
+    "environmental_seed": 51000019,
+    "u_label": "Method B",
+    "known_label": "Method A",
+    "cell_order": [
+     "cell-d",
+     "cell-a",
+     "cell-c",
+     "cell-b"
+    ],
+    "assignments_sha256": "9476b340ed64c6107362b0d229769249febe4d3433aef876fb38013c56feb75c"
+   },
+   {
+    "block_id": 12,
+    "execution_position": 5,
+    "true_state": "better",
+    "seed_namespace": "soi_main",
+    "seed_index": 12,
+    "environmental_seed": 51000012,
+    "u_label": "Method B",
+    "known_label": "Method A",
+    "cell_order": [
+     "cell-b",
+     "cell-c",
+     "cell-a",
+     "cell-d"
+    ],
+    "assignments_sha256": "57016b48886462e011ff1e517f2c8cd8b1e3f1eefba310380c88731992b7659c"
+   },
+   {
+    "block_id": 20,
+    "execution_position": 6,
+    "true_state": "worse",
+    "seed_namespace": "soi_main",
+    "seed_index": 20,
+    "environmental_seed": 51000020,
+    "u_label": "Method A",
+    "known_label": "Method B",
+    "cell_order": [
+     "cell-b",
+     "cell-c",
+     "cell-a",
+     "cell-d"
+    ],
+    "assignments_sha256": "d58940e0836f82f3126110d68c397c1c127be43d02d8f84f19b77fdf62300ac5"
+   },
+   {
+    "block_id": 16,
+    "execution_position": 7,
+    "true_state": "better",
+    "seed_namespace": "soi_main",
+    "seed_index": 16,
+    "environmental_seed": 51000016,
+    "u_label": "Method B",
+    "known_label": "Method A",
+    "cell_order": [
+     "cell-b",
+     "cell-c",
+     "cell-a",
+     "cell-d"
+    ],
+    "assignments_sha256": "870dbd9b1c01b48e74aa14d9138dbcb4cf64169a8072345cf4f15da2960a0c40"
+   },
+   {
+    "block_id": 17,
+    "execution_position": 8,
+    "true_state": "better",
+    "seed_namespace": "soi_main",
+    "seed_index": 17,
+    "environmental_seed": 51000017,
+    "u_label": "Method A",
+    "known_label": "Method B",
+    "cell_order": [
+     "cell-c",
+     "cell-d",
+     "cell-b",
+     "cell-a"
+    ],
+    "assignments_sha256": "887e01afc180edc3d83c6607ed0a2e6ff48d80bdaddabb4606f944285fe8ec5e"
+   },
+   {
+    "block_id": 15,
+    "execution_position": 9,
+    "true_state": "worse",
+    "seed_namespace": "soi_main",
+    "seed_index": 15,
+    "environmental_seed": 51000015,
+    "u_label": "Method B",
+    "known_label": "Method A",
+    "cell_order": [
+     "cell-a",
+     "cell-b",
+     "cell-d",
+     "cell-c"
+    ],
+    "assignments_sha256": "6f281074238e69ef5b388458d8d9c3facbc19ea6dcd088517f60ea90108d89be"
+   },
+   {
+    "block_id": 13,
+    "execution_position": 10,
+    "true_state": "worse",
+    "seed_namespace": "soi_main",
+    "seed_index": 13,
+    "environmental_seed": 51000013,
+    "u_label": "Method B",
+    "known_label": "Method A",
+    "cell_order": [
+     "cell-d",
+     "cell-a",
+     "cell-c",
+     "cell-b"
+    ],
+    "assignments_sha256": "c1b303306a8b30dafcf729a7f5f8d11eaceaeaa3848126a295858b855a5281fb"
+   }
+  ],
+  "rows": [
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 14,
+    "cell_id": "cell-a",
+    "true_state": "worse",
+    "environmental_seed": 51000014,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 1
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 14,
+    "cell_id": "cell-b",
+    "true_state": "worse",
+    "environmental_seed": 51000014,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 2
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 14,
+    "cell_id": "cell-d",
+    "true_state": "worse",
+    "environmental_seed": 51000014,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 3
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 14,
+    "cell_id": "cell-c",
+    "true_state": "worse",
+    "environmental_seed": 51000014,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 4
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 18,
+    "cell_id": "cell-a",
+    "true_state": "better",
+    "environmental_seed": 51000018,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 5
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 18,
+    "cell_id": "cell-b",
+    "true_state": "better",
+    "environmental_seed": 51000018,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 6
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 18,
+    "cell_id": "cell-d",
+    "true_state": "better",
+    "environmental_seed": 51000018,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 7
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 18,
+    "cell_id": "cell-c",
+    "true_state": "better",
+    "environmental_seed": 51000018,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 8
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 11,
+    "cell_id": "cell-c",
+    "true_state": "better",
+    "environmental_seed": 51000011,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 9
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 11,
+    "cell_id": "cell-d",
+    "true_state": "better",
+    "environmental_seed": 51000011,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 10
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 11,
+    "cell_id": "cell-b",
+    "true_state": "better",
+    "environmental_seed": 51000011,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 11
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 11,
+    "cell_id": "cell-a",
+    "true_state": "better",
+    "environmental_seed": 51000011,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 12
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 19,
+    "cell_id": "cell-d",
+    "true_state": "worse",
+    "environmental_seed": 51000019,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 13
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 19,
+    "cell_id": "cell-a",
+    "true_state": "worse",
+    "environmental_seed": 51000019,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 14
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 19,
+    "cell_id": "cell-c",
+    "true_state": "worse",
+    "environmental_seed": 51000019,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 15
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 19,
+    "cell_id": "cell-b",
+    "true_state": "worse",
+    "environmental_seed": 51000019,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 16
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 12,
+    "cell_id": "cell-b",
+    "true_state": "better",
+    "environmental_seed": 51000012,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 17
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 12,
+    "cell_id": "cell-c",
+    "true_state": "better",
+    "environmental_seed": 51000012,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 18
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 12,
+    "cell_id": "cell-a",
+    "true_state": "better",
+    "environmental_seed": 51000012,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 19
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 12,
+    "cell_id": "cell-d",
+    "true_state": "better",
+    "environmental_seed": 51000012,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 20
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 20,
+    "cell_id": "cell-b",
+    "true_state": "worse",
+    "environmental_seed": 51000020,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 21
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 20,
+    "cell_id": "cell-c",
+    "true_state": "worse",
+    "environmental_seed": 51000020,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 22
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 20,
+    "cell_id": "cell-a",
+    "true_state": "worse",
+    "environmental_seed": 51000020,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 23
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 20,
+    "cell_id": "cell-d",
+    "true_state": "worse",
+    "environmental_seed": 51000020,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 24
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 16,
+    "cell_id": "cell-b",
+    "true_state": "better",
+    "environmental_seed": 51000016,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 25
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 16,
+    "cell_id": "cell-c",
+    "true_state": "better",
+    "environmental_seed": 51000016,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 26
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 16,
+    "cell_id": "cell-a",
+    "true_state": "better",
+    "environmental_seed": 51000016,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 27
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 16,
+    "cell_id": "cell-d",
+    "true_state": "better",
+    "environmental_seed": 51000016,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 28
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 17,
+    "cell_id": "cell-c",
+    "true_state": "better",
+    "environmental_seed": 51000017,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 29
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 17,
+    "cell_id": "cell-d",
+    "true_state": "better",
+    "environmental_seed": 51000017,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 30
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 17,
+    "cell_id": "cell-b",
+    "true_state": "better",
+    "environmental_seed": 51000017,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 31
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 17,
+    "cell_id": "cell-a",
+    "true_state": "better",
+    "environmental_seed": 51000017,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 32
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 15,
+    "cell_id": "cell-a",
+    "true_state": "worse",
+    "environmental_seed": 51000015,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 33
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 15,
+    "cell_id": "cell-b",
+    "true_state": "worse",
+    "environmental_seed": 51000015,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 34
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 15,
+    "cell_id": "cell-d",
+    "true_state": "worse",
+    "environmental_seed": 51000015,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 35
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 15,
+    "cell_id": "cell-c",
+    "true_state": "worse",
+    "environmental_seed": 51000015,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 36
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 13,
+    "cell_id": "cell-d",
+    "true_state": "worse",
+    "environmental_seed": 51000013,
+    "delta": 0.1,
+    "policy": "universal_reading",
+    "difficulty": "easier",
+    "execution_order": 37
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 13,
+    "cell_id": "cell-a",
+    "true_state": "worse",
+    "environmental_seed": 51000013,
+    "delta": 0.025,
+    "policy": "chosen_sources",
+    "difficulty": "harder",
+    "execution_order": 38
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 13,
+    "cell_id": "cell-c",
+    "true_state": "worse",
+    "environmental_seed": 51000013,
+    "delta": 0.1,
+    "policy": "chosen_sources",
+    "difficulty": "easier",
+    "execution_order": 39
+   },
+   {
+    "study_id": "shape-of-inquiry/v1+a1",
+    "phase": "main",
+    "block_id": 13,
+    "cell_id": "cell-b",
+    "true_state": "worse",
+    "environmental_seed": 51000013,
+    "delta": 0.025,
+    "policy": "universal_reading",
+    "difficulty": "harder",
+    "execution_order": 40
+   }
+  ],
+  "first_block": 11,
+  "plan_hash": "68fefe4147e4a8fcbdfc2c3a9f53f8951ae4090cd043c0a98707f3095117aba2"
+ },
+ "variants": {
+  "cell-a|better": {
+   "scientific_id": "297af6ab6685bcc4af76d719e2033a2393f489c2789acbca4b151893aee4a789",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.025,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "chosen_sources",
+     "state": "better"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  },
+  "cell-a|worse": {
+   "scientific_id": "bb719a574eabe6b086b1188f92153cc0b67464fe9f19035cef1af48852fd1d08",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.025,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "chosen_sources",
+     "state": "worse"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  },
+  "cell-b|better": {
+   "scientific_id": "0f18308e9d1eeb4b8802179000c64f36508bd035776d5ddc46567ac1bcf38711",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.025,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "universal_reading",
+     "state": "better"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  },
+  "cell-b|worse": {
+   "scientific_id": "10158210c314065baf6e1c4d7c9f7ec789eefcba18ea8aee9e5e77be0b9d1a6a",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.025,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "universal_reading",
+     "state": "worse"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  },
+  "cell-c|better": {
+   "scientific_id": "1b1e79d5de473f8e03090a7afdd453625375e6926fa7e36b711f309b18edc68e",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.1,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "chosen_sources",
+     "state": "better"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  },
+  "cell-c|worse": {
+   "scientific_id": "58bc36e957d883dc25998023be54dc1092a2e4b68382fa5e90a3b78c2a543412",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.1,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "chosen_sources",
+     "state": "worse"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  },
+  "cell-d|better": {
+   "scientific_id": "4ba8cc4405865aec23da3538402c9f6e1b2d3577c3fa5262c57f1067a2d61682",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.1,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "universal_reading",
+     "state": "better"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  },
+  "cell-d|worse": {
+   "scientific_id": "3aff6a3c71cd68434fab43d7a3f6b8e4208a82893ee0422c5f179a3d5fa11f83",
+   "scientific": {
+    "config_version": "netform-config/1",
+    "engine_version": "netform-engine/1.0",
+    "event_schema_version": "research-network-replay/1.0",
+    "protocol": {
+     "n_labs": 8,
+     "rounds": 20,
+     "batch": 10,
+     "delta": 0.1,
+     "archive_trials": 10,
+     "post_words": 100,
+     "notebook_words": 200,
+     "post_chars": 1000,
+     "notebook_chars": 2000,
+     "max_attachments": 4,
+     "window": 5,
+     "condition": "universal_reading",
+     "state": "worse"
+    },
+    "roster": {
+     "sonnet": 4,
+     "terra": 4
+    },
+    "assignment_rules": {
+     "environmental_seed": "namespace base + index (engine/world.py NAMESPACES)",
+     "outcomes": "sha256 key (engine version, stream tag, seed, lab, round or archive, method, trial)",
+     "label_mapping": "keyed shuffle of ten A and ten B within each block of twenty indices",
+     "model_slots": "keyed shuffle of the sorted roster over lab-01..lab-08, per seed, same in both conditions",
+     "directory_order": "keyed shuffle per lab, per seed, fixed within the run",
+     "random_contacts": "keyed sample per lab and round (random_sources condition only)"
+    },
+    "models": {
+     "sonnet": {
+      "provider": "anthropic",
+      "requested_model_id": "claude-sonnet-5-5",
+      "alias": "sonnet",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     },
+     "terra": {
+      "provider": "openai",
+      "requested_model_id": "gpt-6.1-terra",
+      "alias": "terra",
+      "effort": "low",
+      "max_output_tokens": 16000,
+      "sampling": "provider defaults; no temperature, top_p or seed is sent",
+      "prompt_caching": "off: Anthropic, no cache_control sent; OpenAI, prompt_cache_options.mode explicit with no breakpoints",
+      "pinning": "provider-managed model ID; the weights behind it are not under our control"
+     }
+    },
+    "prompt_templates_sha256": "2079f64f7e26a519f9d9561a2510620c49fea186b030c1bf1dadd695782e3c2f",
+    "response_schemas": {
+     "research": {
+      "experiment": "one of the two displayed method labels"
+     },
+     "publication.chosen_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "read_next": "list of distinct other lab IDs; [] in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.random_sources": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "number_of_sources": "integer 0..n_labs-1; 0 in the final round",
+      "notebook": "string within the word and character limits"
+     },
+     "publication.universal_reading": {
+      "post": {
+       "body": "string within the word and character limits",
+       "attachment_ids": "list of distinct record IDs from the lab's ledger, at most max_attachments"
+      },
+      "notebook": "string within the word and character limits",
+      "contact_fields": "none: read_next and number_of_sources are rejected"
+     },
+     "unknown_fields": "rejected"
+    },
+    "retry_policy": {
+     "transport_retries": 2,
+     "schema_repairs": 1,
+     "response_format": "JSON object parsed from reply text; validated; one fixed repair"
+    },
+    "memory_rules": "state rebuilt from the event log each request; inbox = selected feeds' posts of the previous round only; notebook replaced each publication phase; no provider conversation",
+    "source_sha256": {
+     "../providers.py": "6ef0706be3259346b023837d51e89f0d71fa3859dbfc8677d0ec0cba1c85fe2e",
+     "agents/llm.py": "f76b58f1b7c53cbe942862e11c605007cf53cbca67dcdea13c5fd98e31bcdd5d",
+     "agents/prompts.py": "233e18f71a398a7ba057781e838ad148723c912595af31a08310e73045ced410",
+     "engine/community.py": "f7ed128456c2642f4642db3263fe8e5b65da9f946eef533699c468e7b04f6d6b",
+     "engine/world.py": "36e25a8c0e411b32fcf74995a7d65e8ad9bca4b82f122a52f0650d623111e3eb",
+     "runner/base.py": "ebd2012d7719c6d5eef09c65ea95ee8d536672eee96b79a4ba8f5b57c67768d7",
+     "runner/config.py": "ea6cedbf203421aaf536e52db087a8793f5e1b9301f193803edbbd58b3ffb620",
+     "runner/journal.py": "cc5463a10ed4968f9bbfb36191f1bc593fb78d01ffab364b99b19642815cbb8a",
+     "runner/run.py": "a28c7c60ce6bd40e9cee02d365f103e189c09d211a3975882b88edf063114eb0"
+    },
+    "dependencies": {
+     "python": "3.12.15",
+     "anthropic": "0.116.0",
+     "openai": "3.41.0"
+    }
+   }
+  }
+ },
+ "activated_from_draft": "ad1937f003d0ebdc79dd92ead76450e859f543b423fb0ed9fb3e91170e3a50d5",
+ "settings": {
+  "roster": "terra:4,sonnet:4",
+  "effort": "low",
+  "max_output_tokens": 16000
+ }
+}

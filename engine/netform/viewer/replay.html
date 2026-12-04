@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Networks Replay</title>
+<style>
+:root{
+  --bg:#f6f4ee; --panel:#fffdf8; --ink:#1d1f24; --muted:#636872; --line:#d9d4c7; --soft:#ece8dc;
+  --a:#2f6fd0; --b:#e08a00; --idle:#c9c5b8; --edge:#3a3f4a; --sched:#8a5fbf; --warn:#b3261e; --ok:#1c6b3c;
+  --focus:#111; --badge-syn:#6b3fa0; --badge-base:#0b6e75; --badge-rec:#1c6b3c;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#14161a; --panel:#1c1f25; --ink:#e9e7e1; --muted:#a1a6b0; --line:#343843; --soft:#262a32;
+  --a:#6ea3f2; --b:#f2a93b; --idle:#4a4f5a; --edge:#c9ccd3; --sched:#b995e6; --warn:#f2867f; --ok:#6fcf97;
+  --focus:#fff; --badge-syn:#b995e6; --badge-base:#5cc3ca; --badge-rec:#6fcf97; } }
+:root[data-theme="dark"]{
+  --bg:#14161a; --panel:#1c1f25; --ink:#e9e7e1; --muted:#a1a6b0; --line:#343843; --soft:#262a32;
+  --a:#6ea3f2; --b:#f2a93b; --idle:#4a4f5a; --edge:#c9ccd3; --sched:#b995e6; --warn:#f2867f; --ok:#6fcf97;
+  --focus:#fff; --badge-syn:#b995e6; --badge-base:#5cc3ca; --badge-rec:#6fcf97; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:12px 16px 8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.01em}
+select,button,input{font:inherit;color:inherit}
+select,button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer;min-width:34px}
+button:hover{background:var(--soft)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#runsel{max-width:min(100%,560px)}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:650;border:1.5px solid currentColor;white-space:nowrap}
+.k-synthetic_fixture{color:var(--badge-syn)} .k-computational_baseline{color:var(--badge-base)} .k-recorded_agent_run{color:var(--badge-rec)}
+.b-warn{color:var(--warn)} .b-ok{color:var(--ok)} .b-muted{color:var(--muted)}
+#kindline{padding:6px 16px;font-size:13px;border-bottom:1px solid var(--line);background:var(--soft)}
+#error{display:none;margin:16px;padding:14px;border:2px solid var(--warn);border-radius:8px;color:var(--warn);background:var(--panel);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:12px;padding:12px 16px}
+@media (max-width:820px){ main{grid-template-columns:minmax(0,1fr)} }
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+#netwrap{position:relative}
+#net{width:100%;height:auto;display:block;max-height:68vh}
+#stepline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:2px}
+#steplabel{font-weight:650;font-size:15px}
+#phasehelp{color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.controls label{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center}
+#scrub{width:100%;margin:8px 0 2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend svg{flex:none}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 4px;font-weight:650}
+h2:first-child{margin-top:0}
+#inspector{overflow-wrap:anywhere}
+#inspector dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:0}
+#inspector dt{color:var(--muted)} #inspector dd{margin:0}
+.text{white-space:pre-wrap;background:var(--soft);border-radius:6px;padding:6px 8px;margin:4px 0;font-size:13px}
+.obs{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.list{margin:2px 0;padding:0;list-style:none;font-size:13px}
+.list li{padding:2px 0;border-bottom:1px dotted var(--line)}
+.linkish{background:none;border:none;padding:0;text-decoration:underline;cursor:pointer;min-width:0;text-align:left}
+#notes{margin:0;padding-left:18px}
+#notes li{margin:2px 0}
+#tlwrap{overflow-x:auto}
+table#tl{border-collapse:collapse;font-size:12px;width:100%;min-width:640px;table-layout:fixed}
+#tl th,#tl td{border:1px solid var(--line);text-align:center;padding:2px 0;height:22px}
+#tl th.rowh{text-align:left;padding:2px 6px;width:190px;font-weight:500;color:var(--muted);background:var(--panel);position:sticky;left:0}
+#tl thead th{cursor:pointer;font-weight:600}
+#tl .cur{outline:2px solid var(--focus);outline-offset:-2px}
+#tl .future{color:transparent;background:repeating-linear-gradient(135deg,transparent 0 4px,var(--soft) 4px 8px)}
+#tl .zero{font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+#tl .pending{color:var(--muted);font-style:italic}
+#tl .split{color:#fff;font-weight:600;text-shadow:0 0 2px #000}
+.node{cursor:pointer} .node text{pointer-events:none;fill:var(--ink)}
+.node .shape{stroke:var(--ink);stroke-width:1.6}
+.node.sel .shape{stroke-width:4}
+.node .inlab{font-weight:700;font-size:15px;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:2.5px}
+.edge{fill:none;stroke:var(--edge);cursor:pointer}
+.edge.delivered{stroke-opacity:.8} .edge.empty{stroke-dasharray:1.5 5;stroke-opacity:.55;stroke-linecap:round}
+.edge.scheduled{stroke:var(--sched);stroke-dasharray:7 5;stroke-opacity:.8}
+.edge.sel{stroke-width:4 !important;stroke-opacity:1}
+.hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.packet{cursor:pointer} .packet .g{stroke:var(--ink);stroke-width:1.6}
+.packet.new .g{fill:var(--ink)} .packet.rep .g{fill:var(--panel)}
+.packet text{font-size:10px;font-weight:700;pointer-events:none}
+.packet.new text{fill:var(--panel)} .packet.rep text{fill:var(--ink)}
+.pk-new{fill:var(--ink);stroke:var(--ink);stroke-width:1.6} .pk-rep{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}
+.pulse{fill:none;stroke:var(--ink);stroke-width:2;opacity:.75}
+@media (prefers-reduced-motion: no-preference){ .pulse.anim{animation:pulse 1s ease-out} }
+@keyframes pulse{from{transform:scale(.8);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center}
+.small{font-size:12px;color:var(--muted)}
+#blockgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){ #blockgrid{grid-template-columns:minmax(0,1fr)} }
+.cellpanel{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel);cursor:pointer;min-width:0;text-align:left;color:inherit;font:inherit}
+.cellpanel[aria-pressed="true"],.cellpanel:hover{background:var(--panel);color:inherit}
+.cellpanel.focus{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+.cellpanel svg{width:100%;height:auto;display:block}
+.cellpanel .ct{font-weight:650;font-size:13px}
+.cellpanel .cs{font-size:11.5px;color:var(--muted)}
+.cellpanel.missing{cursor:default;display:flex;flex-direction:column;justify-content:center;min-height:180px;border-style:dashed}
+.cellpanel .ph{font-size:13px;color:var(--muted);text-align:center;padding:24px 8px}
+footer{padding:4px 16px 20px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Research Networks Replay</h1>
+  <label class="small" for="runsel">Run</label>
+  <select id="runsel" aria-label="Select a run"></select>
+  <label class="small" for="blocksel" id="blocklab" style="display:none">Block</label>
+  <select id="blocksel" aria-label="Compare the four cells of a block" style="display:none"></select>
+  <span id="badges"></span>
+</header>
+<div id="kindline" role="status"></div>
+<div id="error" role="alert"></div>
+<main id="main">
+  <section class="panel" aria-label="Network">
+    <div id="stepline"><span id="steplabel"></span><span id="phasehelp"></span></div>
+    <div id="netwrap"><svg id="net" viewBox="0 0 640 560" role="img" aria-label="Network of eight labs"></svg></div>
+    <div id="blockgrid" style="display:none"></div>
+    <div id="blocknote" class="small" style="display:none">Four communities of one block, on one play head. Each panel is a separate community with its own evidence: a record ID in one panel is not the same observation as the same ID in another. Same positions and shapes mean the same lab seat and model family, nothing more. Under universal reading the dense network is imposed by the rule, not chosen. Select a panel to inspect and hear it.</div>
+    <input id="scrub" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the run">
+    <div class="controls">
+      <button id="bReset" title="Reset (Home)" aria-label="Reset to the start">⏮</button>
+      <button id="bPrevR" title="Previous round (Shift+←)" aria-label="Previous round">«</button>
+      <button id="bPrev" title="Previous phase (←)" aria-label="Previous phase">‹</button>
+      <button id="bPlay" title="Play or pause (Space)" aria-label="Play">▶ Play</button>
+      <button id="bNext" title="Next phase (→)" aria-label="Next phase">›</button>
+      <button id="bNextR" title="Next round (Shift+→)" aria-label="Next round">»</button>
+      <button id="bFinal" title="Jump to the network that supplied the final round">Final network</button>
+      <label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <button id="bSound" aria-pressed="false" title="Sound on or off (M)">Sound off</button>
+      <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volume"></label>
+    </div>
+    <div class="controls">
+      <label>Edges <select id="layer"><option value="reading">Reading: every selected feed</option><option value="delivery">Delivery: posts that arrived, width = last 5 rounds</option></select></label>
+      <label><input id="sizeMode" type="checkbox"> Node size = number of readers</label>
+      <span id="audioNote" class="small" role="status"></span>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <section class="panel" aria-label="Inspector"><div id="inspector"></div></section>
+  <section class="panel" style="grid-column:1/-1" aria-label="What happened">
+    <h2>What happened at this point <span class="obs">counts from the event log, no interpretation</span></h2>
+    <ul id="notes"></ul>
+  </section>
+  <section class="panel" style="grid-column:1/-1" aria-label="Convergence">
+    <h2>Convergence <span class="obs">observer view: share of labs choosing the method that is actually better, by round</span></h2>
+    <div id="conv"></div>
+    <div class="small" id="convnote"></div>
+  </section>
+  <section class="panel" style="grid-column:1/-1" aria-label="Research timeline">
+    <h2>Research timeline <span class="obs">observer view</span></h2>
+    <div id="tlwrap"><table id="tl"></table></div>
+    <div class="small" id="tlnote"></div>
+  </section>
+</main>
+<footer>Observer view. You can see model families, the true state, which method is the uncertain one, every lab's private results and notebook. The agents saw none of this beyond their own lab's state. An arrow shows that a post was put in a lab's input; it does not show that the lab used it. This page makes no model calls and sends nothing anywhere.</footer>
+
+<script>/*__REDUCER__*/</script>
+<script id="bundle" type="application/json">/*__BUNDLE__*/</script>
+<script>
+"use strict";
+(function(){
+const R = window.Replay, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+const KIND = {
+  synthetic_fixture: ["SYNTHETIC FIXTURE", "Scripted stand-in agents. Not model behaviour, not a result."],
+  computational_baseline: ["COMPUTATIONAL BASELINE", "Rule-based agents with no language and no model. Not model behaviour."],
+  recorded_agent_run: ["RECORDED AGENT RUN", "Recorded choices of model agents."] };
+const HELP = { setup:"Before round 1. Each lab has only its own private archive.",
+  delivery:"Posts written last round reach the labs that selected those feeds. All deliveries in a round happen together.",
+  research:"Every lab chooses a method at the same time. No lab sees another lab's choice.",
+  experiment:"Every lab runs its trials. Each result is private to its lab.",
+  publication:"Every lab writes a post and replaces its private notebook, without seeing the others' posts.",
+  schedule:"Every lab selects whose next post it will receive. Nothing has been delivered on these feeds yet.",
+  terminal:"End of the run." };
+const DUR = { setup:1.5, delivery:1.8, research:.9, experiment:1.2, publication:1.2, schedule:.9, terminal:2 };   // seconds at 1x: 6 s per round
+const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let bundle, run = null, S = null, step = 0, sel = null, playing = false, stepStart = 0, raf = 0, soundOn = false;
+/* clock: what the play head runs over. One run: the run itself. A block: the shared schedule of rounds and phases.
+   cstep is the position on the clock; step and S always belong to the run being inspected. */
+let clock = null, cstep = 0, block = null, panels = [], focus = 0;
+const loaded = {};
+function loadIndex(i){ if(!loaded[i]){ const r = bundle.runs[i]; loaded[i] = R.loadRun(r.manifest, r.events); } return loaded[i]; }
+const POLICY = { chosen_sources: "labs choose their sources", random_sources: "sources allocated at random", universal_reading: "every lab receives every post (imposed)" };
+try { bundle = JSON.parse($("bundle").textContent); } catch(e){ bundle = null; }
+
+function fail(msgs){ $("main").style.display = "none"; const b = $("error"); b.style.display = "block"; b.textContent = "";
+  b.appendChild(el("div", "", "This replay bundle could not be verified, so nothing is shown.")); msgs.forEach(m => b.appendChild(el("div", "small", m))); }
+if(!bundle || !Array.isArray(bundle.runs) || !bundle.runs.length){ fail(["No runs in the bundle."]); return; }
+
+/* ---------- run selection ---------- */
+bundle.runs.forEach((r, i) => { const m = r.manifest || {}, o = el("option", "", [m.run_id, (KIND[m.data_kind]||["?"])[0].toLowerCase(), m.condition, "seed " + m.environmental_seed, m.status === "complete" ? m.outcome : "INCOMPLETE", "audit: " + ((m.audit||{}).status || "none")].join(" · ")); o.value = i; $("runsel").appendChild(o); });
+$("runsel").onchange = () => selectRun(+$("runsel").value);
+function selectRun(i){
+  pause(); const res = loadIndex(i);
+  if(!res.ok){ run = null; fail(res.errors); return; }
+  $("main").style.display = ""; $("error").style.display = "none";
+  block = null; panels = []; $("blockgrid").style.display = "none"; $("blocknote").style.display = "none"; $("netwrap").style.display = "";
+  if($("blocksel").options.length) $("blocksel").value = "";
+  run = res.run; clock = run; sel = null; layout(); $("scrub").max = clock.steps.length - 1;
+  showRunHeader(); legend(); go(0);
+}
+function showRunHeader(){
+  const m = run.manifest, k = KIND[m.data_kind];
+  const bd = $("badges"); bd.textContent = "";
+  bd.appendChild(el("span", "badge k-" + m.data_kind, k[0])); bd.append(" ");
+  if(m.status !== "complete"){ bd.appendChild(el("span", "badge b-warn", "INCOMPLETE: technical failure")); bd.append(" "); }
+  const au = (m.audit||{}).status;
+  bd.appendChild(el("span", "badge " + (au === "audited" ? "b-ok" : au === "partial" ? "b-warn" : "b-muted"),
+    au === "audited" ? "source log audited: all checks passed" : au === "partial" ? "PARTLY audited: required logs missing" : au === "failed" ? "AUDIT FAILED" : "not audited"));
+  $("kindline").textContent = k[0] + ". " + k[1] + (m.notes ? " " + m.notes.replace(/^[A-Z ]+(of a technical failure)?\.\s*/, "") : "");
+  $("kindline").className = "k-" + m.data_kind;
+}
+/* ---------- block comparison: the four cells of one block under one play head ---------- */
+const MATRIX = ["cell-a", "cell-b", "cell-c", "cell-d"];     // rows: harder, easier; columns: chosen, universal
+if(Array.isArray(bundle.blocks) && bundle.blocks.length){
+  $("blocksel").style.display = $("blocklab").style.display = "";
+  $("blocksel").appendChild(Object.assign(el("option", "", "single run"), { value: "" }));
+  bundle.blocks.forEach((b, i) => { const o = el("option", "", "block " + b.block_id + " · " + b.true_state + "-U (observer) · " + b.summary); o.value = i; $("blocksel").appendChild(o); });
+  $("blocksel").onchange = () => { const v = $("blocksel").value; if(v === "") selectRun(+$("runsel").value); else selectBlock(+v); };
+}
+function selectBlock(i){
+  pause(); const b = bundle.blocks[i]; const next = [];
+  for(const cid of MATRIX){ const c = b.cells[cid] || { missing: "not in the bundle" };
+    if(c.run === undefined){ next.push({ cell: cid, info: c, run: null }); continue; }
+    const res = loadIndex(c.run); if(!res.ok){ fail(res.errors); return; }
+    next.push({ cell: cid, info: c, run: res.run, index: c.run, step: 0, S: null }); }
+  const first = next.findIndex(p => p.run);
+  if(first < 0){ fail(["No community of this block has any recorded data."]); return; }
+  $("main").style.display = ""; $("error").style.display = "none";
+  block = b; panels = next; focus = first; run = panels[focus].run; clock = R.canonicalClock(run.T); sel = null; layout();
+  $("netwrap").style.display = "none"; $("blockgrid").style.display = ""; $("blocknote").style.display = "";
+  $("scrub").max = clock.steps.length - 1; showRunHeader(); legend(); go(0);
+}
+function focusPanel(k){ if(!panels[k] || !panels[k].run || k === focus) return; stopAudio(); focus = k; run = panels[k].run; step = panels[k].step; S = panels[k].S; sel = null; layout(); showRunHeader(); legend(); render(); }
+function drawBlock(){
+  const g = $("blockgrid"); g.textContent = "";
+  panels.forEach((p, k) => { const info = p.info;
+    if(!p.run){ const d = el("div", "cellpanel missing"); d.appendChild(el("div", "ct", info.observer_label + " · " + p.cell)); d.appendChild(el("div", "cs", "delta " + info.delta + " · " + (POLICY[info.policy] || info.policy)));
+      d.appendChild(el("div", "ph", "No trajectory: " + (info.missing || "not started") + ". Nothing is substituted for it.")); g.appendChild(d); return; }
+    const m = p.run.manifest, perf = R.performance(p.run, p.S), b = el("button", "cellpanel" + (k === focus ? " focus" : ""));
+    b.setAttribute("aria-pressed", k === focus); b.setAttribute("aria-label", info.observer_label + ", " + p.cell + (k === focus ? ", inspected" : ", select to inspect"));
+    b.appendChild(el("div", "ct", info.observer_label + " · " + p.cell + (m.status !== "complete" ? " · INCOMPLETE" : "")));
+    b.appendChild(el("div", "cs", "delta " + m.task.delta + " · " + (POLICY[m.condition] || m.condition) + " · " + KIND[m.data_kind][0].toLowerCase() + " · true state: " + m.task.actual_state + "-U (observer)"));
+    const wrap = el("div"); wrap.innerHTML = `<svg viewBox="0 0 640 560" role="img" aria-label="Network, ${esc(p.cell)}">${netHTML(p.run, p.S, "p" + k)}</svg>`; b.appendChild(wrap);
+    const done = p.S.phase === "terminal" || p.step >= p.run.steps.length - 1;
+    b.appendChild(el("div", "cs", (p.run.steps[p.step].phase === "terminal" && m.status !== "complete" ? "stopped (technical failure) · " : "")
+      + "feeds read " + perf.readingEdges + "/56" + (m.condition === "universal_reading" ? " (imposed)" : "") + " · posts delivered " + perf.deliveries
+      + " · records from others " + perf.uniqueForeignRecords + " · on " + run.uLabel + ": " + (perf.uInvestigators === null ? "–" : perf.uInvestigators + "/8")
+      + " · on the better method (observer): " + (perf.onBetter === null ? "–" : perf.onBetter + "/" + perf.chosen)));
+    b.onclick = () => focusPanel(k); g.appendChild(b); });
+}
+/* a non-interactive network for a comparison panel: same geometry and encodings as the main view */
+function netHTML(rx, SX, tag){
+  const rd = R.readers(rx, SX), layer = $("layer").value;
+  let h = `<defs>${["edge","sched"].map(k => `<marker id="ar-${k}-${tag}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join("")}</defs>`;
+  R.edges(rx, SX).filter(e => layer === "reading" || e.kind !== "empty").forEach(e => { const c = curve(e.from, e.to);
+    h += `<path class="edge ${e.kind}" d="${c.d}" stroke-width="1.5" marker-end="url(#ar-${e.kind === "scheduled" ? "sched" : "edge"}-${tag})"/>`;
+    if(SX.phase === "delivery" && e.records.length){ const pt = c.at(.58), fresh = e.records.some(r => r.arrival === "first");
+      h += `<polygon class="${fresh ? "pk-new" : "pk-rep"}" points="${pt.x},${pt.y-8} ${pt.x+8},${pt.y} ${pt.x},${pt.y+8} ${pt.x-8},${pt.y}"/>`; } });
+  rx.labs.forEach(id => { const L = SX.labs[id], p = POS[id], r = 25, ch = L.choice;
+    h += `<g class="node">` + (SX.phase === "experiment" && L.result && L.result.round === SX.round ? shape(id, r + 5, "pulse", "", rx) : "")
+      + shape(id, r, "shape", `fill="${colour(ch && ch.label)}"` + (L.failed ? ` stroke-dasharray="4 3"` : ""), rx)
+      + `<text class="inlab" x="${p.x}" y="${p.y + 5}" text-anchor="middle">${ch ? ch.label.slice(-1) : ""}</text>`
+      + (L.failed || L.flag ? `<text x="${p.x + r - 2}" y="${p.y - r + 4}" font-size="17" font-weight="700" style="fill:var(--warn)">!</text>` : "")
+      + `<text x="${p.x}" y="${p.y + r + 17}" text-anchor="middle" font-size="15" font-weight="600">${esc(id)}</text></g>`; });
+  return h;
+}
+
+/* ---------- geometry: fixed positions on a circle, small deterministic separation ---------- */
+let POS = {};
+function layout(){ POS = {}; run.labs.forEach((id, i) => { const h = R.hash32(id), a = (-90 + i*45 + ((h % 7) - 3)) * Math.PI/180, r = 196 + ((h >>> 5) % 13) - 6; POS[id] = { x: 320 + r*Math.cos(a), y: 272 + r*Math.sin(a) }; }); }
+function curve(a, b){ const p = POS[a], q = POS[b], dx = q.x-p.x, dy = q.y-p.y, len = Math.hypot(dx, dy), nx = -dy/len, ny = dx/len;
+  const c = { x:(p.x+q.x)/2 + nx*26, y:(p.y+q.y)/2 + ny*26 }, t0 = 30/len, t1 = 1 - 36/len;
+  const at = t => { const u = t0 + (t1-t0)*t, v = 1-u; return { x:v*v*p.x + 2*v*u*c.x + u*u*q.x, y:v*v*p.y + 2*v*u*c.y + u*u*q.y }; };
+  let d = ""; for(let i = 0; i <= 14; i++){ const pt = at(i/14); d += (i ? "L" : "M") + pt.x.toFixed(1) + " " + pt.y.toFixed(1); }
+  return { d, at }; }
+function radius(id, rd){ return $("sizeMode").checked ? 17 + 3*rd[id] : 25; }
+function shape(id, r, cls, extra, rx){ rx = rx || run; const p = POS[id], f = rx.families.indexOf(rx.fam[id]);
+  if(f === 0) return `<circle class="${cls}" cx="${p.x}" cy="${p.y}" r="${r}" ${extra||""}/>`;
+  if(f === 1) return `<rect class="${cls}" x="${p.x-r*.92}" y="${p.y-r*.92}" width="${r*1.84}" height="${r*1.84}" rx="4" ${extra||""}/>`;
+  return `<polygon class="${cls}" points="${p.x},${p.y-r*1.15} ${p.x+r*1.15},${p.y} ${p.x},${p.y+r*1.15} ${p.x-r*1.15},${p.y}" ${extra||""}/>`; }
+const colour = label => label === "Method A" ? "var(--a)" : label === "Method B" ? "var(--b)" : "var(--idle)";
+
+/* ---------- drawing ---------- */
+let EDGES = [];
+function draw(){
+  const rd = R.readers(run, S), layer = $("layer").value, wts = R.trailingWeights(run, S);
+  EDGES = R.edges(run, S).filter(e => layer === "reading" || e.kind !== "empty");
+  let h = `<defs>${["edge","sched"].map(k => `<marker id="ar-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join("")}</defs>`;
+  EDGES.forEach((e, i) => { const c = curve(e.from, e.to); e.curve = c; const w = layer === "delivery" && e.kind === "delivered" ? 1 + 1.3*((wts[e.from + ">" + e.to]||1) - 1) : 1.5;
+    e.weight = wts[e.from + ">" + e.to] || 0;
+    const on = sel && sel.type === "edge" && sel.from === e.from && sel.to === e.to && sel.kind === e.kind;
+    h += `<path class="edge ${e.kind}${on ? " sel" : ""}" d="${c.d}" stroke-width="${w.toFixed(1)}" marker-end="url(#ar-${e.kind === "scheduled" ? "sched" : "edge"})"/><path class="hit" data-edge="${i}" d="${c.d}"><title>${esc(e.from)} → ${esc(e.to)}</title></path>`; });
+  h += `<g id="packets"></g>`;
+  run.labs.forEach(id => { const L = S.labs[id], p = POS[id], r = radius(id, rd), ch = L.choice;
+    const stale = ch && ch.round !== S.round ? ` (r${ch.round})` : "";
+    const res = S.phase !== "delivery" && S.phase !== "research" && L.result && L.result.round === S.round ? `${L.result.successes}/${L.result.trials}` : "";
+    h += `<g class="node${sel && sel.type === "lab" && sel.id === id ? " sel" : ""}" data-lab="${esc(id)}" tabindex="0" role="button" aria-label="${esc(id)}, ${esc(run.fam[id])}, ${ch ? esc(ch.label) + " in round " + ch.round : "no choice yet"}, ${rd[id]} readers">`
+      + (S.phase === "experiment" && L.result && L.result.round === S.round ? shape(id, r + 5, "pulse" + (playing && !reduced ? " anim" : "")) : "")
+      + shape(id, r, "shape", `fill="${colour(ch && ch.label)}"` + (L.failed ? ` stroke-dasharray="4 3"` : ""))
+      + `<text class="inlab" x="${p.x}" y="${p.y + 5}" text-anchor="middle">${ch ? ch.label.slice(-1) : ""}</text>`
+      + (L.failed || L.flag ? `<text x="${p.x + r - 2}" y="${p.y - r + 4}" font-size="17" font-weight="700" style="fill:var(--warn)">!</text>` : "")
+      + `<text x="${p.x}" y="${p.y + r + 15}" text-anchor="middle" font-size="12.5" font-weight="600">${esc(id)}</text>`
+      + `<text x="${p.x}" y="${p.y + r + 29}" text-anchor="middle" font-size="11" style="fill:var(--muted)">${ch ? esc(ch.label.slice(-1)) + stale : "no choice yet"}${res ? " · " + res : ""}${$("sizeMode").checked ? " · " + rd[id] + " rdr" : ""}</text></g>`; });
+  $("net").innerHTML = h; packets(playing ? 0 : .58);
+}
+function packets(u){
+  const g = document.getElementById("packets"); if(!g) return; let h = "";
+  if(S.phase === "delivery") EDGES.forEach((e, i) => { if(!e.records.length) return; const pt = e.curve.at(reduced ? .58 : u), n = e.records.length, fresh = e.records.some(r => r.arrival === "first");
+    h += `<g class="packet ${fresh ? "new" : "rep"}" data-packet="${i}" tabindex="0" role="button" aria-label="${n} record${n > 1 ? "s" : ""} from ${esc(e.from)} to ${esc(e.to)}, ${fresh ? "some new to the receiver" : "all already held"}"><polygon class="g" points="${pt.x},${pt.y-9} ${pt.x+9},${pt.y} ${pt.x},${pt.y+9} ${pt.x-9},${pt.y}"/>${n > 1 ? `<text x="${pt.x}" y="${pt.y + 3.5}" text-anchor="middle">${n}</text>` : ""}</g>`; });
+  g.innerHTML = h;
+}
+function legend(){
+  const sw = (svg, t) => `<span>${svg}${esc(t)}</span>`, box = (inner, w) => `<svg width="${w||22}" height="16" viewBox="0 0 ${w||22} 16">${inner}</svg>`;
+  let h = sw(box(`<circle cx="8" cy="8" r="6" fill="var(--a)" stroke="var(--ink)"/>`, 16), "chose Method A") + sw(box(`<circle cx="8" cy="8" r="6" fill="var(--b)" stroke="var(--ink)"/>`, 16), "chose Method B") + sw(box(`<circle cx="8" cy="8" r="6" fill="var(--idle)" stroke="var(--ink)"/>`, 16), "no choice yet");
+  run.families.forEach((f, i) => { h += sw(box(i === 0 ? `<circle cx="8" cy="8" r="6" fill="none" stroke="var(--ink)" stroke-width="1.6"/>` : i === 1 ? `<rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.6"/>` : `<polygon points="8,1 15,8 8,15 1,8" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`, 16), (i === 0 ? "circle" : i === 1 ? "square" : "diamond") + " = " + f); });
+  h += sw(box(`<line x1="1" y1="8" x2="21" y2="8" stroke="var(--edge)" stroke-width="1.6"/>`), "post delivered, source → reader")
+    + sw(box(`<line x1="1" y1="8" x2="21" y2="8" stroke="var(--edge)" stroke-width="1.6" stroke-dasharray="1.5 5" stroke-linecap="round"/>`), "feed selected, post was empty")
+    + sw(box(`<line x1="1" y1="8" x2="21" y2="8" stroke="var(--sched)" stroke-width="1.6" stroke-dasharray="7 5"/>`), "selected for next round, nothing delivered yet")
+    + sw(box(`<polygon points="8,1 15,8 8,15 1,8" fill="var(--ink)"/>`, 16), "record new to the reader") + sw(box(`<polygon points="8,1 15,8 8,15 1,8" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`, 16), "record the reader already held")
+    + sw(`<b style="color:var(--warn)">!</b>`, "technical failure, not a choice");
+  $("legend").innerHTML = h;
+}
+
+/* ---------- timeline ---------- */
+function timeline(){
+  const T = run.T, cur = S.round, rows = [["Labs on A · on B", h => h.chosen ? h.chosenA + "·" + (h.chosen - h.chosenA) : ""],
+    ["New " + run.uLabel + " records (informative)", h => h.ev.status === "done" ? h.ev.value : h.ev.status === "pending" ? "…" : ""], ["Records attached: own + forwarded", h => h.published ? h.publishedOriginal + "+" + h.publishedForwarded : ""],
+    ["Record arrivals: new + repeat", h => h.round > 1 || h.firstArrivals ? h.firstArrivals + "+" + h.repeatArrivals : (h.seen ? "0+0" : "")], ["Reading edges (of 56)", h => h.seen ? h.edges : ""]];
+  let html = "<thead><tr><th class='rowh'>Round</th>";
+  for(let t = 1; t <= T; t++) html += `<th data-round="${t}" class="${t === cur ? "cur" : ""}${t > run.lastRound ? " future" : ""}" tabindex="0" role="button" aria-label="Go to round ${t}">${t}</th>`;
+  html += "</tr></thead><tbody>";
+  const P = R.PHASES, pi = P.indexOf(S.phase);
+  rows.forEach((row, ri) => { html += `<tr><th class="rowh">${esc(row[0])}</th>`;
+    for(let t = 1; t <= T; t++){ const raw = S.history[t]; if(!raw){ html += "<td class='future'>.</td>"; continue; }
+      const h = Object.assign({ round:t, seen:true, ev: R.evidenceCell(run, S, t), chosenA: run.labs.filter(id => raw.choices[id] === "Method A").length, published: t < cur || pi >= 3 || S.phase === "terminal" }, raw);
+      let cls = "", style = "";
+      if(ri === 0 && h.chosen){ const pa = 100*h.chosenA/h.chosen; style = `background:linear-gradient(90deg,var(--a) 0 ${pa}%,var(--b) ${pa}% 100%)`; cls = "split"; }
+      if(ri === 1 && h.ev.zero) cls = "zero";
+      if(ri === 1 && h.ev.status === "pending") cls = "pending";
+      html += `<td class="${cls}" style="${style}">${esc(row[1](h))}</td>`; }
+    html += "</tr>"; });
+  $("tl").innerHTML = html + "</tbody>";
+  $("tlnote").textContent = "Observer information: " + run.uLabel + " is the uncertain method (true rate " + (run.manifest.task.actual_state === "better" ? "above" : "below") + " 0.5); " + run.kLabel + " is the known method (0.5). A boxed 0 marks a completed round of experiments in which no lab ran " + run.uLabel + ", so no informative evidence was produced. “…” means the methods are chosen but the experiments have not run yet. Rounds not yet reached are hatched.";
+}
+
+/* ---------- inspector ---------- */
+function dl(pairs){ const d = el("dl"); pairs.forEach(([k, v, obs]) => { d.appendChild(el("dt", "", k)); const dd = el("dd", "", v); if(obs) dd.appendChild(el("span", "obs", "observer only")); d.appendChild(dd); }); return d; }
+function link(text, target){ const b = el("button", "linkish", text); b.onclick = () => { sel = target; render(); }; return b; }
+function recLine(id, extra){ const r = S.records[id], li = el("li"); li.appendChild(link(id, { type:"record", id })); li.append(r ? ` · ${r.displayed_method} ${r.successes}/${r.trials}` : "", extra ? " · " + extra : ""); return li; }
+function inspector(){
+  const box = $("inspector"); box.textContent = ""; const m = run.manifest;
+  const H = t => box.appendChild(el("h2", "", t));
+  if(!sel){
+    H("This run");
+    box.appendChild(dl([["Run", m.run_id], ["Data kind", KIND[m.data_kind][0]], ["Reading rule", POLICY[m.condition] || m.condition],
+      ["Study cell", m.study ? m.study.cell_id + " · " + m.study.observer_label + " · block " + m.study.block_id : "not a study run", !!m.study],
+      ["Seed", m.seed_namespace + " " + m.environmental_seed], ["Status", m.status === "complete" ? "complete" : "incomplete (" + m.completed_rounds + " of " + m.rounds + " rounds)"],
+      ["Audit", (m.audit||{}).status ? m.audit.status + ": " + m.audit.checks_passed + " of " + m.audit.checks_total + " checks passed on the private source log" + ((m.audit.missing_artifacts||[]).length ? "; missing: " + m.audit.missing_artifacts.join(", ") : "") : "not audited"],
+      ["Requests checked", ((m.audit||{}).coverage||{}).rendered_requests || "n/a"],
+      ["True state", run.uLabel + " is " + m.task.actual_state + " (" + (0.5 + (m.task.actual_state === "better" ? 1 : -1)*m.task.delta) + ")", true],
+      ["Trials per round", String(m.task.batch_size)], ["Outcome", S.terminal ? m.outcome : "shown at the end"], ["Known charges so far", "$" + S.cost.toFixed(4) + (m.data_kind === "recorded_agent_run" ? "" : " (fake prices or none)")],
+      ["Unknown charges held", m.accounting ? "$" + m.accounting.ambiguous_liability_usd.toFixed(4) + (m.accounting.reconciliation_required ? " (needs reconciliation)" : "") : "n/a"]]));
+    H("How to read it"); box.appendChild(el("div", "small", "Select a lab, an arrow, or a diamond (records in transit) to inspect it. Space plays, ← → step by phase, Shift+← → by round, Home resets, M toggles sound, Esc clears the selection."));
+    return; }
+  if(sel.type === "lab"){ const id = sel.id, L = S.labs[id], rd = R.readers(run, S);
+    H(id); box.appendChild(dl([["Model family", run.fam[id], true], ["Last choice", L.choice ? L.choice.label + " in round " + L.choice.round : "none yet"], ["Score", String(L.score), true],
+      ["Reads now", S.active[id].length ? S.active[id].join(", ") : "nobody"], ["Read by", String(rd[id]) + " lab" + (rd[id] === 1 ? "" : "s")],
+      ["Distinct records held", String(L.ledgerCount) + " (" + L.own.length + " its own)", true], ["Status", L.failed ? "technical failure in round " + L.failed.round + " (" + L.failed.category + ")" : L.flag ? "a request failed this round (" + L.flag.category + ") and was retried or repaired" : "ok"]]));
+    if(L.result){ H("Latest own result"); const u = el("ul", "list"); u.appendChild(recLine(L.result.id, "round " + L.result.round + ", private until attached")); box.appendChild(u); }
+    if(L.lastPost){ H("Latest post"); box.appendChild(link(L.lastPost, { type:"post", id:L.lastPost })); }
+    H("Private notebook"); const nb = el("div", "text", L.notebook || "(empty)"); box.appendChild(nb); box.appendChild(el("div", "small", "Observer view only. No other lab can read this." + (L.notebookRound ? " Written in round " + L.notebookRound + "." : "")));
+    H("Records received from others"); const ul = el("ul", "list"); Object.keys(L.ledger).filter(r => L.ledger[r].from.length).sort((a, b) => L.ledger[b].round - L.ledger[a].round || (a < b ? -1 : 1)).slice(0, 40).forEach(r => ul.appendChild(recLine(r, "arrived round " + L.ledger[r].round + " via " + L.ledger[r].from.join(" and ")))); if(!ul.children.length) ul.appendChild(el("li", "small", "none")); box.appendChild(ul);
+    return; }
+  if(sel.type === "edge"){ const e = EDGES.find(x => x.from === sel.from && x.to === sel.to && x.kind === sel.kind) || sel;
+    H("Feed " + sel.from + " → " + sel.to);
+    box.appendChild(el("div", "", sel.to + " selected " + sel.from + "'s feed; information travels " + sel.from + " → " + sel.to + "."));
+    box.appendChild(el("div", "small", sel.kind === "scheduled" ? "Selected for round " + (S.round + 1) + ". Nothing has been delivered on it yet." : sel.kind === "empty" ? "Round " + S.round + ": the feed was read but " + sel.from + "'s post was empty." : "Round " + S.round + ": a post was delivered." ));
+    box.appendChild(dl([["Deliveries, last " + run.window + " rounds", String(R.trailingWeights(run, S)[sel.from + ">" + sel.to] || 0) + " non-empty posts"]]));
+    box.appendChild(el("div", "small", "Width counts posts that arrived. It does not measure trust or influence."));
+    if(e.post && sel.kind === "delivered"){ H("Post delivered"); box.appendChild(link(e.post, { type:"post", id:e.post })); }
+    if(e.records && e.records.length){ H("Records on this delivery"); const ul = el("ul", "list"); e.records.forEach(r => ul.appendChild(recLine(r.id, r.arrival === "first" ? "◆ new to " + sel.to + (r.tied > 1 ? " (arrived by " + r.tied + " routes at once)" : "") : "◇ already held by " + sel.to))); box.appendChild(ul); }
+    return; }
+  if(sel.type === "post"){ const p = S.posts[sel.id]; H("Post " + sel.id); if(!p){ box.appendChild(el("div", "small", "Not written yet at this point of the replay.")); return; }
+    box.appendChild(dl([["Author", p.author], ["Written", "round " + p.round + ", publication phase"]])); box.appendChild(el("div", "text", p.empty ? "(empty post)" : p.body || "(no text)"));
+    box.appendChild(el("div", "small", "Exact text as written. Numbers in the text are claims, not authenticated records."));
+    H("Attachments"); const ul = el("ul", "list"); p.att.forEach(a => ul.appendChild(recLine(a, p.kinds[a] === "forwarded" ? "forwarded" : "author's own"))); if(!p.att.length) ul.appendChild(el("li", "small", "none")); box.appendChild(ul); box.appendChild(link("← " + p.author, { type:"lab", id:p.author })); return; }
+  if(sel.type === "record"){ const r = S.records[sel.id]; H("Record " + sel.id + (block ? " (this panel's community only)" : "")); if(!r){ box.appendChild(el("div", "small", "Not generated yet at this point of the replay.")); return; }
+    box.appendChild(dl([["Method", r.displayed_method], ["Outcome", r.successes + " successes in " + r.trials + " trials"], ["Source", r.origin_lab], ["Produced", r.record_kind === "setup_archive" ? "setup archive (unscored)" : "round " + r.generated_round]]));
+    H("Where it has travelled (" + r.paths.length + " arrivals)"); const ul = el("ul", "list"); r.paths.forEach(p => ul.appendChild(el("li", "", "round " + p.round + ": " + p.from + " → " + p.to + (p.arrival === "first" ? " ◆ new" + (p.tied > 1 ? ", " + p.tied + " routes at once" : "") : " ◇ already held")))); if(!r.paths.length) ul.appendChild(el("li", "small", "It has not left " + r.origin_lab + ".")); box.appendChild(ul);
+    box.appendChild(el("div", "small", "A forwarded copy keeps this ID and source. It counts once in each lab's evidence however often it arrives.")); return; }
+}
+
+/* ---------- stepping and playback ---------- */
+/* ---------- convergence chart: one line per community shown, drawn up to the play head ---------- */
+function convergence(){
+  const list = block ? panels.filter(p => p.run).map(p => ({ run: p.run, S: p.S, label: p.info.observer_label + " · " + p.cell, universal: p.run.manifest.condition === "universal_reading", easier: /-[cd]$/.test(p.cell), focus: p.run === run }))
+                     : [{ run, S, label: run.manifest.run_id, universal: run.manifest.condition === "universal_reading", easier: false, focus: true }];
+  const T = run.T, W = 900, H = 230, L = 46, Rm = 14, Tp = 12, B = 30, x = t => L + (W - L - Rm) * (t - 1) / Math.max(1, T - 1), y = v => Tp + (H - Tp - B) * (1 - v);
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of labs on the better method, by round" style="width:100%;height:auto;max-height:260px">`;
+  [0, .25, .5, .75, 1].forEach(v => { h += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v * 8}/8</text>`; });
+  for(let t = 1; t <= T; t++) h += `<text x="${x(t)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="var(--muted)">${t}</text>`;
+  h += `<text x="${(L + W - Rm) / 2}" y="${H - 1}" text-anchor="middle" font-size="11" fill="var(--muted)">round</text>`;
+  const pr = R.playheadRound(clock, cstep);      // the shared clock, not the inspected community's last round
+  if(pr >= 1) h += `<line id="convcursor" data-round="${pr}" x1="${x(pr)}" x2="${x(pr)}" y1="${Tp}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  const legend = [];
+  list.forEach(c => { const ser = R.convergenceSeries(c.run, c.S), col = c.universal ? "var(--sched)" : "var(--ok)", dash = c.easier ? ' stroke-dasharray="7 4"' : "", wd = c.focus ? 3 : 1.8;
+    let d = "", last = null; ser.forEach((v, i) => { if(v === null) return; d += (d ? " L" : "M") + x(i + 1).toFixed(1) + " " + y(v).toFixed(1); last = [i + 1, v]; });
+    if(d) h += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linejoin="round"${dash}/>`;
+    if(last) h += `<circle cx="${x(last[0])}" cy="${y(last[1])}" r="${c.focus ? 4.5 : 3.5}" fill="${col}"/>`;
+    legend.push(`<span style="margin-right:16px;white-space:nowrap"><svg width="34" height="10" viewBox="0 0 34 10" style="vertical-align:middle"><line x1="1" x2="33" y1="5" y2="5" stroke="${col}" stroke-width="${wd}"${dash}/></svg> ${esc(c.label)}${last ? " · " + Math.round(last[1] * 8) + "/8 in round " + last[0] : " · no choices yet"}</span>`); });
+  $("conv").innerHTML = h + "</svg>";
+  $("convnote").innerHTML = legend.join("") + "<br>Observer information: the better method is the one with the higher true success rate, which no lab is told. Each line is one community and is drawn only as far as the play head. A line at 8/8 means every lab chose the better method that round."
+    + (block ? " Colour: reading policy. Dashed: easier evidence. Cells with no trajectory have no line." : "");
+}
+function drawMain(){ if(block) drawBlock(); else draw(); convergence(); }
+function render(){ drawMain(); inspector(); timeline();
+  const st = clock.steps[cstep]; $("steplabel").textContent = st.phase === "setup" ? "Setup" : st.phase === "terminal" ? "End of run" : "Round " + st.round + " of " + run.T + " · " + st.phase;
+  $("phasehelp").textContent = HELP[st.phase]; $("scrub").value = cstep; $("scrub").setAttribute("aria-valuetext", $("steplabel").textContent);
+  const ul = $("notes"); ul.textContent = ""; R.annotations(run, S).forEach(a => ul.appendChild(el("li", "", a))); }
+function go(i, fromPlay){ i = Math.max(0, Math.min(clock.steps.length - 1, i)); if(!fromPlay) stopAudio(); cstep = i;
+  if(block){ const cs = clock.steps[i];      // every panel is folded from its own events: no state is shared between them
+    panels.forEach(p => { if(p.run){ p.step = R.panelStep(p.run, cs.round, cs.phase); p.S = R.stateAt(p.run, p.step); } });
+    step = panels[focus].step; S = panels[focus].S; }
+  else { step = i; S = R.stateAt(run, i); }
+  stepStart = performance.now(); render(); }
+function stepManual(i){ pause(); go(i); if(soundOn) playCues(); }
+function roundStart(t){ return t < 1 ? 0 : clock.stepAt[Math.min(t, clock.lastRound) + ":delivery"]; }
+function tick(now){ if(!playing) return; const dur = DUR[clock.steps[cstep].phase] * 1000 / +$("speed").value, u = (now - stepStart) / dur;
+  if(u >= 1){ if(cstep >= clock.steps.length - 1){ pause(); return; } go(cstep + 1, true); if(soundOn) playCues(); } else if(!block) packets(.1 + .8*Math.min(1, u*1.25));
+  raf = requestAnimationFrame(tick); }
+function play(){ if(cstep >= clock.steps.length - 1) go(0); playing = true; $("bPlay").textContent = "⏸ Pause"; $("bPlay").setAttribute("aria-label", "Pause"); stepStart = performance.now(); drawMain(); if(soundOn) playCues(); raf = requestAnimationFrame(tick); }
+function pause(){ if(!playing && !raf) return; playing = false; cancelAnimationFrame(raf); raf = 0; stopAudio(); $("bPlay").textContent = "▶ Play"; $("bPlay").setAttribute("aria-label", "Play"); if(run && S) drawMain(); }
+$("bPlay").onclick = () => playing ? pause() : play();
+$("bPrev").onclick = () => stepManual(cstep - 1); $("bNext").onclick = () => stepManual(cstep + 1);
+$("bPrevR").onclick = () => { pause(); go(roundStart(clock.steps[cstep].phase === "delivery" ? clock.steps[cstep].round - 1 : clock.steps[cstep].round)); };
+$("bNextR").onclick = () => { pause(); const t = clock.steps[cstep].round + 1; go(t > clock.lastRound ? clock.steps.length - 1 : roundStart(t)); };
+$("bReset").onclick = () => { pause(); sel = null; go(0); };
+$("bFinal").onclick = () => { pause(); go(roundStart(clock.lastRound)); };
+$("scrub").oninput = () => { pause(); go(+$("scrub").value); };
+$("layer").onchange = $("sizeMode").onchange = () => render();
+$("speed").onchange = () => { stepStart = performance.now(); stopAudio(); };
+$("net").addEventListener("click", ev => { const t = ev.target.closest("[data-lab],[data-edge],[data-packet]"); if(!t){ sel = null; render(); return; }
+  if(t.dataset.lab) sel = { type:"lab", id:t.dataset.lab }; else { const e = EDGES[+(t.dataset.edge ?? t.dataset.packet)]; sel = { type:"edge", from:e.from, to:e.to, kind:e.kind }; } render(); });
+$("net").addEventListener("keydown", ev => { if(ev.key === "Enter" || ev.key === " "){ const t = ev.target.closest("[data-lab],[data-packet]"); if(t){ ev.preventDefault(); ev.stopPropagation(); t.dispatchEvent(new MouseEvent("click", { bubbles:true })); } } });
+$("tl").addEventListener("click", ev => { const th = ev.target.closest("th[data-round]"); if(th && +th.dataset.round <= clock.lastRound){ pause(); go(roundStart(+th.dataset.round)); } });
+$("tl").addEventListener("keydown", ev => { if(ev.key === "Enter"){ const th = ev.target.closest("th[data-round]"); if(th) th.click(); } });
+document.addEventListener("keydown", ev => { if(!run || /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)) return; const k = ev.key;
+  if(k === " " && ev.target.tagName !== "BUTTON"){ ev.preventDefault(); playing ? pause() : play(); }
+  else if(k === "ArrowRight"){ ev.preventDefault(); ev.shiftKey ? $("bNextR").click() : stepManual(cstep + 1); }
+  else if(k === "ArrowLeft"){ ev.preventDefault(); ev.shiftKey ? $("bPrevR").click() : stepManual(cstep - 1); }
+  else if(k === "Home"){ $("bReset").click(); } else if(k === "m" || k === "M"){ $("bSound").click(); } else if(k === "Escape"){ sel = null; render(); } });
+
+/* ---------- sound: synthesised here from the same events, opt-in, never required ----------
+   Building blocks ported from the earlier swarm viewer (testbed/swarm/viewer.html): one pentatonic
+   scale from G3, one pitch and stereo place per lab. Mapping (spec section 14):
+     experiment  one note per batch, the lab's own timbre; Method A low register, Method B an octave up
+     new feed    a quiet tick at the reader; it is not a delivery
+     post        a soft glide panned from source to reader
+     record      a three-note motif fixed by the record ID, so the same observation is recognisable
+     duplicate   the same motif, much quieter, without the accent a new record gets
+   Nothing is tuned to the true state: no good or bad chords. */
+const SCALE = [1, 9/8, 5/4, 3/2, 5/3, 2, 9/4, 5/2], TIMBRE = ["sine", "triangle", "square", "sawtooth"];
+let AC = null, OUT = null, BATCH = null, live = [];
+function audioInit(){ if(AC) return; AC = new (window.AudioContext || window.webkitAudioContext)(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 8; OUT = AC.createGain(); OUT.gain.value = +$("vol").value; OUT.connect(comp); comp.connect(AC.destination); }
+const pitch = id => 196 * SCALE[run.labs.indexOf(id) % SCALE.length], pan = id => Math.max(-.8, Math.min(.8, (POS[id].x - 320) / 240));
+function blip(o){ const t = AC.currentTime + .03 + (o.at || 0), dur = o.dur || .2, g = AC.createGain(), s = AC.createOscillator(); let node = g;
+  if(AC.createStereoPanner){ const p = AC.createStereoPanner(); p.pan.setValueAtTime(o.pan || 0, t); if(o.panTo != null) p.pan.linearRampToValueAtTime(o.panTo, t + dur); g.connect(p); node = p; }
+  node.connect(BATCH); s.type = o.type || "sine"; s.frequency.setValueAtTime(o.f0, t); if(o.f1) s.frequency.exponentialRampToValueAtTime(o.f1, t + dur*.8);
+  let src = s; if(o.type === "square" || o.type === "sawtooth"){ const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1400; s.connect(f); src = f; }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.peak || .1, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(g); s.start(t); s.stop(t + dur + .05); live.push(s); }
+function stopAudio(){ if(!AC || !BATCH) return; const b = BATCH; try { b.gain.cancelScheduledValues(AC.currentTime); b.gain.setTargetAtTime(0, AC.currentTime, .01); } catch(e){} live.forEach(s => { try { s.stop(AC.currentTime + .05); } catch(e){} }); live = []; BATCH = null; }
+function playCues(){ if(!soundOn || !AC) return; stopAudio(); BATCH = AC.createGain(); BATCH.gain.value = 1; BATCH.connect(OUT);
+  const plan = R.cues(run, S, sel && sel.type === "lab" ? sel.id : null), sp = +$("speed").value, n = Math.max(1, plan.cues.length), k = 1 / Math.sqrt(Math.min(n, 8));
+  plan.cues.forEach(c => {
+    if(c.kind === "experiment") blip({ f0: pitch(c.lab) * (c.method === "Method B" ? 2 : 1), type: TIMBRE[run.labs.indexOf(c.lab) % 4], dur: .55 / Math.sqrt(sp), peak: .12 * k, pan: pan(c.lab) });
+    else if(c.kind === "link") blip({ f0: 1568, dur: .06, peak: .03, pan: pan(c.lab) });
+    else if(c.kind === "post") blip({ f0: pitch(c.from), f1: pitch(c.to), dur: .35 / Math.sqrt(sp), peak: .045 * k, pan: pan(c.from), panTo: pan(c.to) });
+    else if(c.kind === "record") c.motif.forEach((m, i) => { const at = (.12 + i * .13) / sp, f = 392 * SCALE[m];
+      blip({ f0: f, type: "triangle", at, dur: .16, peak: (c.repeat ? .022 : .08) * k, pan: pan(c.from), panTo: pan(c.to) });
+      if(!c.repeat && i === 0) blip({ f0: f * 4, at, dur: .09, peak: .03 * k, pan: pan(c.to) }); }); });
+  $("audioNote").textContent = plan.grouped ? "Sound: " + plan.total + " simultaneous cues grouped into " + plan.cues.length + " (counts on screen are unchanged)." : sel && sel.type === "lab" ? "Sound: listening to " + sel.id + " only." : ""; }
+$("bSound").onclick = () => { soundOn = !soundOn; if(soundOn){ audioInit(); AC.resume(); } else stopAudio(); $("bSound").textContent = soundOn ? "Sound on" : "Sound off"; $("bSound").setAttribute("aria-pressed", soundOn); if(!soundOn) $("audioNote").textContent = ""; };
+$("vol").oninput = () => { if(OUT) OUT.gain.value = +$("vol").value; };
+
+if(Array.isArray(bundle.blocks) && bundle.blocks.length && bundle.default_block !== undefined && bundle.default_block !== null){ $("blocksel").value = bundle.default_block; selectBlock(bundle.default_block); }
+else selectRun(0);
+})();
+</script>
+</body>
+</html>

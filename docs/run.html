@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run replay</title><link rel="stylesheet" href="assets/style.css">
+<style>
+.live{display:inline-block;font:700 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;margin-right:8px;background:var(--gold);color:#fff;vertical-align:3px}
+.live.done{background:var(--ink)}
+.live.run::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.live.run::before{animation:none}}
+#bayes{display:block;width:100%;height:auto}
+.key{display:flex;gap:14px;flex-wrap:wrap;font:.78rem var(--sans);color:var(--muted);margin-top:4px}
+.key i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:5px}
+.key i.band{height:10px;border:0;background:var(--b-soft);vertical-align:-1px}
+</style></head>
+<body><div class="wrap">
+<div class="runhead"><h1 id="title">Loading…</h1><div class="meta" id="meta"></div></div>
+<p class="note" id="labels"></p>
+<div id="interv"></div>
+<div class="grid">
+  <div>
+    <div class="card">
+      <div class="controls">
+        <button id="play" aria-label="Play">▶ Play</button>
+        <button id="prev" aria-label="Previous round">‹</button>
+        <button id="next" aria-label="Next round">›</button>
+        <span class="rd" id="rd"></span>
+        <input type="range" id="slider" min="0" max="40" value="0" aria-label="Round">
+        <button id="snd" aria-pressed="false" title="Sound for each round (off by default)">♪ Sound off</button>
+        <select id="pack" aria-label="Sound pack"></select>
+      </div>
+      <svg id="net" viewBox="0 0 680 450" role="img" aria-label="The labs and who received whose results this round"></svg>
+      <div class="legend">
+        <span><i style="background:var(--b)"></i>chose the uncertain method</span>
+        <span><i style="background:var(--card)"></i>chose the known method</span>
+        <span>labels: uncertain-method successes/trials the lab held when it chose</span>
+        <span>lines: who received whose posts this round</span>
+        <span id="lg-extra"></span>
+      </div>
+      <svg id="strip" viewBox="0 0 640 96" role="img" aria-label="Labs on the uncertain method each round; click to jump"></svg>
+      <div class="note" style="margin-top:2px" id="stripnote"></div>
+    </div>
+    <div class="card" style="margin-top:14px" id="bayescard" hidden>
+      <h3>Against idealized Bayesian labs</h3>
+      <svg id="bayes" viewBox="0 0 640 230" role="img"></svg>
+      <div class="key" id="bayeskey"></div>
+      <p class="note" id="bayesnote"></p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>All labs, this round</h3>
+      <div style="overflow-x:auto"><table class="tbl" id="tbl"><thead><tr><th>Lab</th><th>Model</th><th>Chose</th><th>Result</th><th>Held</th><th title="Probability the uncertain method is the better one, given the evidence held, from even odds">Bayes</th><th>Received from</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Bayes: the probability that the uncertain method is the better one, given exactly the evidence the lab held, starting from even odds. A posterior-greedy reference picks the uncertain method when this is at least 0.5. <span class="diff">◆</span> marks a choice that differs from that rule.</p>
+    </div>
+  </div>
+  <div class="card insp" id="insp"></div>
+</div>
+<footer><a href="runs.html">All runs</a> · <a id="dl" href="#">Download this run's full event log</a> · <a href="about.html#data">What the fields mean</a></footer>
+</div>
+<script src="assets/common.js"></script>
+<script src="assets/sound.js"></script>
+<script src="assets/reference.js"></script>
+<script>
+nav("runs.html");
+const $ = (id) => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+const LIVE = P.get("live");                 // a run folder served by run_config --watch, e.g. /runs/<config>/world-0001/
+const ID = P.get("id") || "w504-ring";
+let D, R = +(P.get("r") ?? 0), SEL = 0, timer = null, META = null, BANDS = null, follow = true, queue = 0, stepper = null;
+const CX = 340, CY = 225, RAD = 150;
+const N = () => D.labs.length;
+const ang = (i) => (-90 + 360 / N() * i) * Math.PI / 180;
+const pos = (i) => [CX + RAD * Math.cos(ang(i)), CY + RAD * Math.sin(ang(i))];
+const el = (tag, attrs = {}, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const meth = (c) => c === "U" ? D.U : D.K;
+const short = (l) => l.replace("lab-", "");
+const done = () => D.rounds.length;          // rounds with a result (all of them, except while a live run is going)
+
+function inWindow(r) { return D.window && r >= D.window[0] && r <= D.window[1]; }
+function isAssigned(i, r) { const A = D.assigned; return !!A && (A.labs || [A.lab]).includes(D.labs[i]) && r >= A.rounds[0] && r <= A.rounds[1]; }
+
+function drawNet() {
+  const svg = $("net"); svg.replaceChildren();
+  const row = R > 0 ? D.rounds[R - 1] : null, n = N();
+  const nodeR = n <= 10 ? 18 : Math.max(9, 180 / n), fs = n <= 10 ? 25 : Math.max(11, 250 / n), off = nodeR + 22;
+  if (row) {
+    const seen = new Set();
+    row.src.forEach((ss, i) => ss.forEach(j => {
+      const k = Math.min(i, j) + "-" + Math.max(i, j); if (seen.has(k)) return; seen.add(k);
+      const [x1, y1] = pos(i), [x2, y2] = pos(j);
+      svg.append(el("line", {x1, y1, x2, y2, stroke: "var(--edge)", "stroke-width": n <= 10 ? 3 : 1.5, opacity: .55}));
+    }));
+    row.src[SEL].forEach(j => {
+      const [x1, y1] = pos(SEL), [x2, y2] = pos(j);
+      svg.append(el("line", {x1, y1, x2, y2, stroke: "var(--gold)", "stroke-width": n <= 10 ? 5 : 3}));
+    });
+  }
+  D.labs.forEach((lab, i) => {
+    const [x, y] = pos(i), c = Math.cos(ang(i)), s = Math.sin(ang(i));
+    const g = el("g", {class: "lab", tabindex: 0, role: "button", "aria-label": lab});
+    if (i === SEL) g.append(el("circle", {cx: x, cy: y, r: nodeR + 13, fill: "var(--gold-soft)", stroke: "var(--gold)", "stroke-width": 2.5}));
+    if (isAssigned(i, R)) g.append(el("circle", {cx: x, cy: y, r: nodeR + 7, fill: "none", stroke: "var(--gold)", "stroke-width": 5}));
+    const onU = row && row.c[i] === "U";
+    g.append(el("circle", {cx: x, cy: y, r: nodeR, fill: onU ? "var(--b)" : "var(--card)", stroke: "var(--ink)", "stroke-width": n <= 10 ? 4 : 2}));
+    g.append(el("text", {x, y: y + nodeR * .28, "text-anchor": "middle", "font-size": Math.min(14, nodeR * .8), "font-family": "var(--sans)", "font-weight": 700, fill: onU ? "#fff" : "var(--ink)"}, short(lab)));
+    const lbl = row ? row.h[i].join("/") : D.archive[i] + "/" + D.archive_trials;
+    const anchor = c > .3 ? "start" : c < -.3 ? "end" : "middle";
+    const lx = x + (anchor === "start" ? off : anchor === "end" ? -off : 0), ly = y + fs * .36 + (anchor === "middle" ? (s > 0 ? off + 6 : -off - 6) : 0);
+    g.append(el("text", {x: lx, y: ly, "text-anchor": anchor, "font-size": fs, "font-family": "var(--sans)", fill: "var(--ink)"}, lbl));
+    if (row && row.pz && onU && !row.att[i]) g.append(el("circle", {cx: x, cy: y, r: nodeR + 7, fill: "none", stroke: "var(--gold)", "stroke-width": 4, "stroke-dasharray": "6 5"}));
+    if (row && row.bonus && row.bonus[i]) g.append(el("text", {x: x + nodeR - 2, y: y - nodeR, "font-size": 18, "font-weight": 700, "font-family": "var(--sans)", fill: "var(--gold)"}, "+" + row.bonus[i]));
+    g.onclick = () => { SEL = i; render(); };
+    g.onkeydown = (e) => { if (e.key === "Enter") { SEL = i; render(); } };
+    svg.append(g);
+  });
+}
+
+function drawStrip() {
+  const svg = $("strip"); svg.replaceChildren();
+  const T = D.rounds_total, n = N(), x0 = 26, w = (640 - x0 - 4) / T, base = 80, unit = 68 / n;
+  if (D.window) svg.append(el("rect", {x: x0 + (D.window[0] - 1) * w, y: 0, width: (Math.min(D.window[1], T) - D.window[0] + 1) * w, height: base, fill: "var(--gold)", opacity: .16}));
+  if (D.branch_round) svg.append(el("line", {x1: x0 + D.branch_round * w, x2: x0 + D.branch_round * w, y1: 0, y2: base, stroke: "var(--muted)", "stroke-dasharray": "3 3"}));
+  [0, Math.round(n / 2), n].forEach(v => { svg.append(el("text", {x: x0 - 6, y: base - v * unit + 4, "text-anchor": "end", "font-size": 10, "font-family": "var(--sans)", fill: "var(--muted)"}, v)); });
+  D.onU.forEach((v, i) => svg.append(el("rect", {x: x0 + i * w + .8, y: base - v * unit, width: Math.max(.5, w - 1.6), height: Math.max(v * unit, .01), fill: i + 1 === R ? "var(--gold)" : "var(--b)", opacity: i + 1 === R ? 1 : .8})));
+  svg.append(el("line", {x1: x0, x2: 640, y1: base, y2: base, stroke: "var(--line)"}));
+  const ticks = [1]; for (let r = 10; r <= T; r += T > 60 ? 20 : 10) ticks.push(r);
+  ticks.forEach(r => svg.append(el("text", {x: x0 + (r - .5) * w, y: 93, "text-anchor": "middle", "font-size": 10, "font-family": "var(--sans)", fill: "var(--muted)"}, r)));
+  svg.onclick = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); go(Math.max(1, Math.min(done(), Math.floor((q.x - x0) / w) + 1))); };
+  $("stripnote").textContent = `Labs on the uncertain method each round (of ${n}). Click to jump. Keys: ← → to step, space to play. With sound on, each lab has its own note, panned to where it sits on the circle: bright for the uncertain method, low and muted for the known one; the community darkens when it locks in and resolves when all ${n} agree.`;
+}
+
+// Labs on the better method, this run against the idealized reference: the spread over many simulated worlds
+// (reference.js) and, for runs from the engine's run_config, the reference on this exact world.
+function drawBayes() {
+  if (!BANDS) return;
+  const svg = $("bayes"); svg.replaceChildren();
+  const T = D.rounds_total, n = N(), L = 44, Tp = 10, W = 585, H = 175, better = (D.state || "better") === "better";
+  const X = (t) => L + (T === 1 ? 0 : (t - 1) * W / (T - 1)), Y = (v) => Tp + H - v * H;
+  for (const v of [0, .5, 1]) { svg.append(el("line", {x1: L, x2: L + W, y1: Y(v), y2: Y(v), stroke: "var(--lattice)"})); svg.append(el("text", {x: L - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, "font-family": "var(--sans)", fill: "var(--muted)"}, Math.round(v * 100) + "%")); }
+  const b = BANDS.bands, up = b.q90.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`), lo = b.q10.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).reverse();
+  svg.append(el("polygon", {points: up.concat(lo).join(" "), fill: "var(--b-soft)"}));
+  if (D.window) svg.append(el("rect", {x: X(D.window[0]) - 2, y: Tp, width: Math.max(4, X(Math.min(D.window[1], T)) - X(D.window[0]) + 4), height: H, fill: "var(--gold)", opacity: .16}));
+  if (D.ring_from) svg.append(el("line", {x1: X(D.ring_from), x2: X(D.ring_from), y1: Tp, y2: Tp + H, stroke: "var(--ink)", "stroke-dasharray": "3 3"}));
+  const line = (arr, attrs) => svg.append(el("polyline", {points: arr.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join(" "), fill: "none", "stroke-linejoin": "round", ...attrs}));
+  line(BANDS.curve, {stroke: "var(--edge)", "stroke-width": 2});
+  const toBetter = (u) => (better ? u : n - u) / n;
+  if (META && META.reference) line(META.reference.onU.map(toBetter), {stroke: "var(--ink)", "stroke-width": 1.8, "stroke-dasharray": "5 4"});
+  if (D.onU.length) line(D.onU.map(toBetter), {stroke: "var(--b)", "stroke-width": 3});
+  if (R > 0) svg.append(el("line", {x1: X(R), x2: X(R), y1: Tp, y2: Tp + H, stroke: "var(--gold)", "stroke-width": 1.5}));
+  const ticks = [1]; for (let r = 10; r <= T; r += T > 60 ? 20 : 10) ticks.push(r);
+  ticks.forEach(r => svg.append(el("text", {x: X(r), y: Tp + H + 16, "text-anchor": "middle", "font-size": 11, "font-family": "var(--sans)", fill: "var(--muted)"}, r)));
+  svg.append(el("text", {x: L + W / 2, y: Tp + H + 34, "text-anchor": "middle", "font-size": 12, "font-family": "var(--sans)", fill: "var(--ink)"}, "round · share of labs on the better method"));
+  svg.setAttribute("aria-label", `Share of labs on the better method by round: this run ${D.onU.length ? Math.round(toBetter(D.onU[D.onU.length - 1]) * 100) + "% at round " + D.onU.length : "not started"}; idealized labs average ${Math.round(BANDS.curve[T - 1] * 100)}% at round ${T}.`);
+}
+
+function greedy(p) { return p >= 0.5 ? "U" : "K"; }
+
+function drawTable() {
+  const tb = document.querySelector("#tbl tbody"); tb.replaceChildren();
+  const row = R > 0 ? D.rounds[R - 1] : null;
+  D.labs.forEach((lab, i) => {
+    const tr = h("tr", i === SEL ? "sel" : "");
+    const td = (x) => { const c = h("td"); if (x instanceof Node) c.append(x); else c.textContent = x; tr.append(c); return c; };
+    td(lab); td(D.models[i].replace("Claude ", "").replace("GPT ", ""));
+    if (!row) { td("–"); td("–"); td(D.archive[i] + "/" + D.archive_trials + " (archive)"); td("–"); td("–"); }
+    else {
+      const ch = h("span"); const d = h("span", "dot" + (row.c[i] === "U" ? " u" : "")); ch.append(d, " " + meth(row.c[i]).replace("Method ", ""));
+      if (!isAssigned(i, R) && greedy(row.p[i]) !== row.c[i]) ch.append(h("span", "diff", " ◆"));
+      if (isAssigned(i, R)) ch.append(" (assigned)");
+      td(ch); td(row.s[i] + "/" + D.batch); td(row.h[i].join("/")); td(row.p[i].toFixed(2));
+      td(row.src[i].length === N() - 1 ? `all ${N() - 1}` : row.src[i].length ? row.src[i].map(j => short(D.labs[j])).join(", ") : "none");
+    }
+    tr.onclick = () => { SEL = i; render(); };
+    tb.append(tr);
+  });
+}
+
+function drawInspector() {
+  const box = $("insp"); box.replaceChildren();
+  const lab = D.labs[SEL];
+  box.append(h("h3", null, `${lab} · ${D.models[SEL]}`));
+  box.append(h("div", "note", "Choices across the run (blue: uncertain method). Click a round."));
+  const tl = h("div", "timeline");
+  D.rounds.forEach((row, k) => { const s = h("span", (row.c[SEL] === "U" ? "u" : "") + (k + 1 === R ? " cur" : "")); s.title = `Round ${k + 1}: ${meth(row.c[SEL])}`; s.onclick = () => go(k + 1); tl.append(s); });
+  box.append(tl);
+  if (R === 0) {
+    const dl = h("dl", "facts"); dl.append(h("dt", null, "Private archive"), h("dd", null, `${D.archive[SEL]}/${D.archive_trials} successes for ${D.U}`));
+    box.append(h("div", "lbl", "Start"), dl, h("p", "note", `Before round 1 each lab holds only its own archive of ${D.archive_trials} trials of the uncertain method. Step forward to see its choices, posts and notebook.`));
+    return;
+  }
+  const row = D.rounds[R - 1], pr = row.p[SEL], ch = row.c[SEL];
+  const dl = h("dl", "facts");
+  const add = (k, v) => dl.append(h("dt", null, k), h("dd", null, v));
+  add("Chose", meth(ch) + (ch === "U" ? " (uncertain)" : " (known)") + (isAssigned(SEL, R) ? ", assigned by the institute" : ""));
+  add("Result", `${row.s[SEL]} successes in ${D.batch} trials`);
+  add("Held when choosing", `${row.h[SEL][0]}/${row.h[SEL][1]} for ${D.U}`);
+  add("Bayes's reading", `${pr.toFixed(3)} that ${D.U} is the better method`);
+  if (!isAssigned(SEL, R)) add("Posterior-greedy rule", greedy(pr) === ch ? `same choice (${meth(greedy(pr))})` : `would have chosen ${meth(greedy(pr))}`);
+  if (META && META.reference && META.reference.c[R - 1]) add("Reference lab, same world", `chose ${meth(META.reference.c[R - 1][SEL])}`);
+  add("Received posts from", row.src[SEL].length ? row.src[SEL].map(j => D.labs[j]).join(", ") : "nobody");
+  if (row.bonus) add("Bonus", row.bonus[SEL] ? `yes, +${row.bonus[SEL]}` : "no");
+  if (row.pz) {
+    add("New result", row.att[SEL] ? "attached to its post" : "not attached to its post");
+    add("Trials counted for the prize", `${row.pz[SEL]} of ${row.pz.reduce((a, b) => a + b, 0)} (after this round)`);
+  }
+  box.append(h("div", "lbl", `Round ${R}`), dl);
+  const post = row.post[SEL];
+  box.append(h("div", "lbl", "Post it published after this round"));
+  box.append(h("div", "txt" + (post && post.b ? "" : " empty"), post && post.b ? post.b : post === undefined ? "(not yet written)" : "(no post text)"));
+  if (post && post.a.length) {
+    const f = post.a.filter(a => a[1] === "forwarded").length, o = post.a.length - f;
+    box.append(h("div", "att", `Attached ${post.a.length} record${post.a.length > 1 ? "s" : ""}: ${o} its own, ${f} forwarded from other labs`));
+  }
+  const nb = row.nb[SEL];
+  box.append(h("div", "lbl", "Notebook (private; never shown to other labs)"));
+  box.append(h("div", "txt" + (nb ? "" : " empty"), nb || "(no notebook entry)"));
+}
+
+function render() {
+  $("slider").max = LIVE ? done() : D.rounds_total;
+  $("slider").value = R;
+  $("rd").textContent = R === 0 ? "Start (archives)" : `Round ${R} of ${D.rounds_total}`;
+  drawNet(); drawStrip(); drawBayes(); drawTable(); drawInspector();
+  const q = LIVE ? new URLSearchParams({live: LIVE, r: R, lab: D.labs[SEL]}) : new URLSearchParams({id: ID, r: R, lab: D.labs[SEL]});
+  history.replaceState(null, "", "?" + q);
+}
+function go(r, auto) { const prev = R; R = Math.max(0, Math.min(done(), r)); if (!auto) follow = R === done(); render(); if (R === prev + 1) SND.round(D, R); }
+function play() {
+  if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; return; }
+  if (R >= done()) R = 0;
+  $("play").textContent = "❚❚ Pause";
+  timer = setInterval(() => { if (R >= done()) return play(); go(R + 1); }, 750);
+}
+
+// --- live mode: rebuild the run from the event log as it grows --------------------------------------------
+function fromEvents(meta, ev) {
+  const order = meta.labs, U = meta.U, lr = Math.log((0.5 + meta.delta) / (0.5 - meta.delta));
+  const rec = {}, archive = {}, choice = {}, succ = {}, supplied = {}, post = {}, nb = {}, src = {};
+  let cost = 0, status = "running", lastRound = 0;
+  for (const e of ev) {
+    const t = e.type, p = e.payload, r = e.round;
+    if (t === "archive_generated") { const x = p.record; rec[x.record_id] = [x.displayed_method === U, x.successes, x.trials]; archive[p.owner] = x.successes; }
+    else if (t === "experiment_chosen") choice[r + p.lab] = p.internal_method;
+    else if (t === "experiment_completed") { const x = p.record; rec[x.record_id] = [x.displayed_method === U, x.successes, x.trials]; succ[r + e.actor_lab] = x.successes; }
+    else if (t === "input_committed" && p.input_phase === "research") supplied[r + p.lab] = p.supplied_record_ids;
+    else if (t === "post_published") post[r + p.author] = {b: p.body, a: Object.entries(p.attachment_kinds || {}).map(([k, v]) => [k.split(":").slice(1).join(":"), v])};
+    else if (t === "notebook_updated") nb[r + p.lab] = p.text;
+    else if (t === "round_completed") { src[r] = p.delivery_adjacency; lastRound = r; }
+    else if (t === "usage_recorded") cost += p.billed_estimate_usd || 0;
+    else if (t === "run_completed") status = "complete";
+    else if (t === "run_incomplete") status = "incomplete";
+  }
+  const rounds = [];
+  for (let r = 1; r <= lastRound; r++) {
+    const row = {c: "", s: [], h: [], p: [], post: [], nb: [], src: []};
+    for (const lab of order) {
+      let s = 0, n = 0;
+      for (const id of supplied[r + lab] || []) { const x = rec[id]; if (x && x[0]) { s += x[1]; n += x[2]; } }
+      row.c += choice[r + lab]; row.s.push(succ[r + lab]); row.h.push([s, n]);
+      row.p.push(Math.round(1000 / (1 + Math.exp(-(2 * s - n) * lr))) / 1000);
+      row.post.push(post[r + lab]); row.nb.push(nb[r + lab]);
+      row.src.push((src[r][lab] || []).map(x => order.indexOf(x)));
+    }
+    rounds.push(row);
+  }
+  const rule = meta.rule, win = rule.explorer ? rule.explorer.window : rule.bonus ? rule.bonus.window : null;
+  if (rule.bonus) rounds.forEach((row, k) => {   // the bonus rule (branch_rules.bonus_for), recomputed from the choices
+    const t = k + 1; row.bonus = Array(order.length).fill(0);
+    if (t < win[0] || t > win[1] || t < 2) return;
+    const prev = rounds[t - 2].c, u = prev.split("U").length - 1, kk = prev.length - u, fewer = u === kk ? null : u < kk ? "U" : "K";
+    row.c.split("").forEach((ch, i) => { if (fewer && ch === fewer) row.bonus[i] = rule.bonus.points; });
+  });
+  const onU = rounds.map(r => r.c.split("U").length - 1);
+  return {labs: order, models: meta.models, U, K: meta.K, delta: meta.delta, state: meta.state, batch: meta.batch,
+    archive_trials: meta.archive_trials, rounds_total: meta.rounds_total, archive: order.map(l => archive[l] ?? 0),
+    onU, final: onU[onU.length - 1], cost, status, rounds, window: win, ring_from: rule.network === "lateRing" ? rule.ring_from : null,
+    assigned: rule.explorer ? {labs: rule.explorer.labs, rounds: rule.explorer.window} : null};
+}
+function describeRule(meta) {
+  const s = meta.spec, r = meta.rule, parts = [];
+  parts.push({universal: "Everyone reads everyone.", chosen: "Labs choose whom to read.", ring: "Ring: each lab reads its two neighbours.", lateRing: `Everyone reads everyone, then a ring from the delivery of round ${r.ring_from}.`}[s.network]);
+  if (r.explorer) parts.push(`${r.explorer.labs.length > 1 ? r.explorer.labs.slice(0, -1).join(", ") + " and " + r.explorer.labs.slice(-1) : r.explorer.labs[0]} assigned ${r.explorer.method} in rounds ${r.explorer.window[0]}–${r.explorer.window[1]}.`);
+  if (r.bonus) parts.push(`Bonus of ${r.bonus.points} for the method fewer labs chose the round before, rounds ${r.bonus.window[0]}–${r.bonus.window[1]}.`);
+  return parts.join(" ");
+}
+function setHeader() {
+  const running = D.status === "running";
+  $("title").replaceChildren(h("span", "live " + (running ? "run" : "done"), running ? "Live" : D.status === "complete" ? "Finished" : "Stopped"),
+    document.createTextNode(`${META.fixture ? "Test run" : "Run"} · world ${META.world}`));
+  $("meta").textContent = `Config ${META.config_id}` + (META.fixture ? " · scripted test agents" : "") + ` · ${D.onU.length} of ${D.rounds_total} rounds` + (D.onU.length ? ` · round ${D.onU.length}: ${D.final} of ${N()} labs on the uncertain method` : "") +
+    (META.fixture ? " · fake prices, no models" : ` · model cost so far $${D.cost.toFixed(2)}`);
+}
+function bandsFor(spec) {
+  const cfg = {labs: spec.labs, batch: spec.batch, archive: spec.archive, gap: spec.delta, state: spec.state, rounds: spec.rounds,
+    network: spec.network === "chosen" ? "universal" : spec.network, ringFrom: spec.ring_from || 1, reports: "forward",
+    intervention: spec.explorer ? "explorer" : spec.bonus ? "bonus" : "none", explorers: spec.explorer ? spec.explorer.count : 1,
+    from: (spec.explorer || spec.bonus || {window: [1, 1]}).window[0], to: (spec.explorer || spec.bonus || {window: [1, 1]}).window[1],
+    points: spec.bonus ? spec.bonus.points : 1};
+  return SOIREF.simulate(cfg, 2000, 1, {bands: true});
+}
+function bayesKey(sameWorld, note) {
+  $("bayescard").hidden = false;
+  $("bayeskey").innerHTML = '<span><i style="border-color:var(--b)"></i>this run</span>' + (sameWorld ? '<span><i style="border-color:var(--ink);border-top-style:dashed"></i>idealized labs, this exact world</span>' : "") +
+    '<span><i style="border-color:var(--edge)"></i>idealized labs, average over 2,000 worlds</span><span><i class="band"></i>middle 80% of those worlds</span>';
+  $("bayesnote").textContent = note;
+}
+async function poll() {
+  try {
+    const txt = await (await fetch(LIVE + "live_events.jsonl", {cache: "no-store"})).text();
+    const ev = txt.split("\n").filter(Boolean).map(l => JSON.parse(l));
+    const before = D ? done() : 0;
+    D = fromEvents(META, ev);
+    const added = done() - before;
+    if (added > 0 && follow) { queue += added; if (!stepper) stepper = setInterval(() => { if (queue <= 0) { clearInterval(stepper); stepper = null; return; } queue--; go(R + 1, true); }, 900); }
+    setHeader(); if (!added) render(); else if (!follow) render();
+    if (D.status === "running") setTimeout(poll, 2000);
+  } catch (err) { $("meta").textContent = "Waiting for the run… " + String(err).slice(0, 80); setTimeout(poll, 3000); }
+}
+function setupControls() {
+  $("slider").oninput = (e) => go(+e.target.value);
+  const pk = $("pack"); SND.packs().forEach(([k, l]) => { const o = document.createElement("option"); o.value = k; o.textContent = l; pk.append(o); });
+  pk.value = SND.packId(); pk.onchange = () => SND.usePack(pk.value);
+  $("snd").onclick = () => { const v = !SND.isOn(); SND.usePack(pk.value); SND.setOn(v);
+    $("snd").setAttribute("aria-pressed", v); $("snd").textContent = v ? "♪ Sound on" : "♪ Sound off"; $("snd").classList.toggle("on", v); };
+  $("prev").onclick = () => go(R - 1); $("next").onclick = () => go(R + 1); $("play").onclick = play;
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(R + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); go(R - 1); } else if (e.key === " ") { e.preventDefault(); play(); }
+  });
+}
+
+if (LIVE) {
+  getJSON(LIVE + "live_meta.json").then(meta => {
+    META = meta; R = +(P.get("r") ?? 0); follow = !P.has("r");
+    D = fromEvents(META, []); D.rounds = []; D.onU = [];
+    document.title = `Live run · ${META.config_id} · world ${META.world}`;
+    const lab = P.get("lab"); if (lab && META.labs.includes(lab)) SEL = META.labs.indexOf(lab);
+    $("labels").textContent = `The uncertain method (in fact ${META.state === "better" ? "the better one, success rate " + (0.5 + META.delta) : "the worse one, success rate " + (0.5 - META.delta)}) is shown to the agents as “${META.U}”; the known method (0.5) as “${META.K}”. They are told its rate is ${0.5 + META.delta} or ${0.5 - META.delta}, with even odds.`;
+    const c = h("div", "callout"); c.textContent = describeRule(META) + " " + META.models.length + " labs: " + [...new Set(META.models)].map(m => `${m} × ${META.models.filter(x => x === m).length}`).join(", ") + ".";
+    $("interv").append(c);
+    if (META.rule.explorer) $("lg-extra").innerHTML = '<i style="border:3px solid var(--gold);background:none"></i>assigned lab';
+    if (META.rule.bonus) $("lg-extra").innerHTML = '<b style="color:var(--gold)">+</b> bonus this round';
+    $("dl").href = LIVE + "live_events.jsonl";
+    BANDS = bandsFor(META.spec);
+    bayesKey(true, "The dashed line is the engine's posterior-greedy reference run on this exact world: the same private archives and the same outcome for every experiment, with no model. The shaded band and grey line are the same reference over 2,000 simulated worlds with these settings. Blue is what the agents are doing.");
+    setupControls(); render(); poll();
+  }).catch(err => { $("title").textContent = "Live run not found"; $("meta").textContent = `${LIVE}: ${err}. Start it with run_config … --watch.`; });
+} else {
+  getJSON(`data/runs/${encodeURIComponent(ID)}.json`).then(d => {
+    D = d; D.batch = D.batch || 10; D.archive_trials = D.archive_trials || 10; document.title = D.title;
+    const lab = P.get("lab"); if (lab && D.labs.includes(lab)) SEL = D.labs.indexOf(lab);
+    $("title").textContent = D.title;
+    $("meta").textContent = `Round 40: ${D.final} of 8 labs on the uncertain method · model cost $${D.cost.toFixed(2)}`;
+    $("labels").textContent = `In this world the uncertain method (truly the better one, success rate ${0.5 + D.delta}) was shown to the agents as “${D.U}”; the known method (0.5) as “${D.K}”. The agents were told the uncertain method's rate was either ${0.5 + D.delta} or ${0.5 - D.delta}, with even odds.`;
+    if (D.kind === "rescue") {
+      const c = h("div", "callout");
+      c.textContent = `Rounds 1–5 are the saved Universal run of World 504; this continuation starts at round 6. Intervention: ${D.intervention}`;
+      $("interv").append(c);
+      if (D.assigned) $("lg-extra").innerHTML = '<i style="border:3px solid var(--gold);background:none"></i>assigned lab (rounds 6–15)';
+      if (D.bonus_total != null) $("lg-extra").innerHTML = '<b style="color:var(--gold)">+1</b> bonus point this round';
+      if (D.prize) {
+        $("lg-extra").innerHTML = '<i style="border:3px dashed var(--gold);background:none"></i>tested the uncertain method, result not posted';
+        const z = h("div", "note"); z.textContent = `Results for the uncertain method posted in the round they were produced, rounds 6–40: ${D.prize.results - D.prize.not_attached} of ${D.prize.results}. If the prize is paid, the shares are: ${D.labs.map((l, i) => l + " " + D.prize.paid[i]).join(", ")}.`;
+        $("interv").append(z);
+      }
+    } else {   // pilot arms: the spread of idealized labs under the same settings
+      BANDS = SOIREF.simulate({labs: 8, batch: 10, archive: 10, gap: D.delta, rounds: D.rounds_total, network: D.regime === "ring" ? "ring" : "universal", reports: "forward"}, 2000, 1, {bands: true});
+      bayesKey(false, "The shaded band and grey line are the engine's posterior-greedy reference over 2,000 simulated worlds with the pilot's settings" + (D.regime === "chosen" ? " (labs choosing sources is shown as everyone reads everyone)" : "") + ". Blue is this run. A single run can sit anywhere in or outside the band; it is one world.");
+    }
+    $("dl").href = `data/logs/${D.id}.events.jsonl.gz`;
+    setupControls(); render();
+  }).catch(err => { $("title").textContent = "Run not found"; $("meta").textContent = String(err); });
+}
+</script>
+</body></html>

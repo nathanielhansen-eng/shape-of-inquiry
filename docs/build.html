@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a run</title>
+<meta name="description" content="Specify a world, a communication network and an incentive, see at once what idealized Bayesian labs do there, estimate what the same run would cost with language agents, and download its configuration.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+@media (max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;border-top:1px solid var(--line);margin:0 0 14px;padding:10px 0 0}
+legend{font:700 .95rem var(--sans);padding:0 8px 0 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:center;font-family:var(--sans);font-size:.88rem;margin:6px 0}
+.row input,.row select{font:500 .88rem var(--sans);border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 7px;width:100%;box-sizing:border-box}
+.row .hint{display:block;color:var(--muted);font-size:.76rem}
+.row.off{opacity:.4}
+.row.wide{grid-template-columns:minmax(0,1fr) 230px}
+@media (max-width:520px){.row.wide{grid-template-columns:minmax(0,1fr)}}
+.radios{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.radios label{font:500 .85rem var(--sans);border:1px solid var(--line);padding:6px 10px;cursor:pointer}
+.radios input{position:absolute;opacity:0;pointer-events:none}
+.radios label:has(input:checked){background:var(--ink);color:var(--paper)}
+.radios label:has(input:focus-visible){outline:2px solid var(--b);outline-offset:2px}
+.err{color:var(--gold);font:600 .85rem var(--sans);min-height:1.2em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 6px}
+.stat{border:1px solid var(--line);padding:8px 10px;font-family:var(--sans)}
+.stat b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.76rem;color:var(--muted)}
+.stat i{display:block;font-style:normal;font-size:.78rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.up{color:var(--b)} .down{color:var(--gold)}
+#curve{display:block;width:100%;height:auto;margin:6px 0}
+.key{display:flex;gap:14px;flex-wrap:wrap;font:.78rem var(--sans);color:var(--muted)}
+.key i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:5px}
+#comm{display:block;width:100%;height:auto;margin:4px 0 6px}
+#comm .vib{transform-box:fill-box;transform-origin:center;animation:vib var(--d,.6s) ease-in-out infinite alternate}
+@keyframes vib{from{transform:scale(.94) rotate(-4deg)}to{transform:scale(1.07) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){#comm .vib{animation:none}}
+.key .sq{display:inline-block;width:11px;height:11px;border:1.5px solid var(--ink);margin-right:5px;vertical-align:-1px}
+.key .ci{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-2px}
+.cost{font-family:var(--sans);font-size:1.05rem;margin:4px 0}
+.cost b{font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+@media (max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 104px}}
+</style></head>
+<body><div class="wrap">
+<h1>Build a run</h1>
+<p class="lede">Specify a world, a communication network and an incentive. The page runs idealized Bayesian labs in that setting straight away, in your browser, and compares them with the same labs when everyone reads everyone. It estimates what the run would cost with language agents and gives you its configuration file.</p>
+<div class="bgrid">
+<form class="card" id="f" autocomplete="off" onsubmit="return false">
+  <fieldset><legend>World</legend>
+    <p class="note" id="pinnote"></p>
+    <div class="row"><label for="labs">Labs</label><input id="labs" type="number" min="3" max="30" step="1"></div>
+    <div class="row"><label for="batch">Trials per lab per round</label><input id="batch" type="number" min="1" max="1000" step="1"></div>
+    <div class="row"><label for="gap">Gap<span class="hint">uncertain method succeeds 0.5 + gap or 0.5 − gap; known method 0.5</span></label><input id="gap" type="number" min="0.001" max="0.2" step="0.005"></div>
+    <div class="row"><label for="state">Uncertain method is in fact</label><select id="state"><option value="better">better</option><option value="worse">worse</option></select></div>
+    <div class="row"><label for="archive">Private starting trials per lab<span class="hint">of the uncertain method, before round 1</span></label><input id="archive" type="number" min="0" max="200" step="1"></div>
+    <div class="row"><label for="rounds">Rounds</label><input id="rounds" type="number" min="2" max="200" step="1"></div>
+  </fieldset>
+  <fieldset><legend>Network</legend>
+    <div class="radios" role="radiogroup" aria-label="Network">
+      <label><input type="radio" name="network" value="universal">Everyone reads everyone</label>
+      <label><input type="radio" name="network" value="chosen">Labs choose sources</label>
+      <label><input type="radio" name="network" value="ring">Ring</label>
+      <label><input type="radio" name="network" value="lateRing">Ring from a later round</label>
+    </div>
+    <div class="row" id="ringFromRow"><label for="ringFrom">Ring takes effect at the delivery of round</label><input id="ringFrom" type="number" min="2" step="1"></div>
+    <div class="row"><label for="reports">Posts may pass on received records<span class="hint">up to four attachments, as the language agents were allowed</span></label><select id="reports"><option value="forward">yes</option><option value="own">no: own results only</option></select></div>
+  </fieldset>
+  <fieldset><legend>Incentive or role</legend>
+    <div class="radios" role="radiogroup" aria-label="Incentive">
+      <label><input type="radio" name="intervention" value="none">None</label>
+      <label><input type="radio" name="intervention" value="explorer">Assigned explorer</label>
+      <label><input type="radio" name="intervention" value="bonus">Neglect bonus</label>
+    </div>
+    <div class="row iv"><label for="from">From round</label><input id="from" type="number" min="1" step="1"></div>
+    <div class="row iv"><label for="to">To round</label><input id="to" type="number" min="1" step="1"></div>
+    <div class="row iv ex"><label for="explorers">Labs assigned the uncertain method</label><input id="explorers" type="number" min="1" step="1"></div>
+    <div class="row iv bo"><label for="points">Bonus points<span class="hint">for choosing the method fewer labs chose the round before; none on an even split</span></label><input id="points" type="number" min="0.1" max="20" step="0.5"></div>
+  </fieldset>
+  <fieldset><legend>Language-agent roster</legend>
+    <div class="row wide"><label for="mA">Model</label><select id="mA"></select></div>
+    <div class="row"><label for="nA">Labs on that model<span class="hint">the rest on the model below; the pilot had 4 and 4</span></label><input id="nA" type="number" min="0" step="1"></div>
+    <div class="row wide"><label for="mB">Model for the other labs</label><select id="mB"></select></div>
+  </fieldset>
+  <p class="err" id="err" role="alert"></p>
+</form>
+<div>
+  <div class="card" style="margin-bottom:18px">
+    <h3>Your community</h3>
+    <svg id="comm" viewBox="0 0 560 330" role="img"></svg>
+    <div class="key" id="commkey"></div>
+  </div>
+  <div class="card" aria-live="polite">
+    <h3>Idealized Bayesian labs in this setting</h3>
+    <p class="note" id="refnote"></p>
+    <div class="stats" id="stats"></div>
+    <svg id="curve" viewBox="0 0 560 220" role="img" aria-label="Share of labs on the better method, round by round"></svg>
+    <div class="key"><span><i style="border-color:var(--b)"></i>this setting</span><span><i style="border-color:var(--edge)"></i>everyone reads everyone, no incentive (same worlds)</span></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>With language agents</h3>
+    <div class="cost" id="cost"></div>
+    <p class="note" id="roster"></p>
+    <p class="note" id="costnote"></p>
+    <h3 style="margin-top:14px">Configuration</h3>
+    <pre id="cfg"></pre>
+    <div class="btns"><button type="button" id="dl">Download run_config.json</button><button type="button" id="cp">Copy</button><button type="button" id="link">Copy link to this setting</button></div>
+    <p class="note">The file records every setting a run needs. To run it with language agents, use the engine in this site's repository (<code>engine/</code>): <code>python -m netform_regimes.run_config check run_config.json</code> writes the exact text every model will see; <code>fixture</code> runs it free with scripted agents; <code>smoke</code> and <code>launch</code> make paid runs under a spending cap. See <code>engine/README.md</code>.</p>
+  </div>
+</div>
+</div>
+<h2>How the reference works</h2>
+<div class="prose">
+<p class="note">Each lab starts with a private archive of trials of the uncertain method. Every round it reads the previous round's posts from its sources (nobody's in round 1), adds each attached record to its ledger once however often it arrives, and runs whichever method has the higher expected number of successes this round given everything in its ledger, ties going to the uncertain method. It then posts its new record and, if passing on is allowed, up to three of the most recent other records of the uncertain method it holds. Under the bonus, the bonus is added to the method that fewer labs chose the round before; the labs look one round ahead, no further. An assigned explorer runs the uncertain method in the stated rounds whatever its evidence. "Labs choose sources" has no Bayesian counterpart, since the reference has no reason to ignore anyone; it is shown as everyone reads everyone, which is close to what the pilot's language agents chose (6.97 of 7 sources a round).</p>
+<p class="note">This is the posterior-greedy reference of our engine (<code>netform/agents/rule_based.py</code>), ported to JavaScript. Its worlds are statistically the same as the engine's but not draw for draw; on eight published calibration settings it lands within one point of the engine (<code>tools/check_reference.mjs</code>). Both bars compare the same simulated worlds, so their difference is paired. The cost estimate fits each model's measured cost per lab per round in the pilot to a fixed part plus a part per source read, and scales it; it is rough outside eight labs and forty rounds.</p>
+</div>
+<footer><a href="explore.html">Parameter space</a> · <a href="runs.html">Runs</a> · <a href="about.html">About the study</a></footer>
+</div>
+<script src="assets/common.js"></script>
+<script src="assets/reference.js"></script>
+<script>
+nav("build.html");
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+const WORLDS = 4000;
+// The engine's model table (alias, model id, provider, USD per million input / output tokens). Non-Anthropic prices
+// are third-party and unverified in the engine's own table.
+const MODELS = [
+  ["sonnet", "claude-sonnet-5-5", "Claude Sonnet 5.5", "anthropic", 2.00, 10.00, true],
+  ["terra", "gpt-6.1-terra", "GPT Terra 6.1", "openai", 1.00, 5.00, true],
+  ["haiku", "claude-haiku-5-5", "Claude Haiku 5.5", "anthropic", 0.10, 0.50],
+  ["luna", "gpt-6-luna", "GPT Luna 6", "openai", 0.10, 0.50],
+  ["qwen", "qwen/qwen3.7-flash", "Qwen 3.7 Flash (OpenRouter)", "openrouter", 0.03, 0.13],
+  ["deepseek", "deepseek/deepseek-v4-pro-0813", "DeepSeek V4 Pro (OpenRouter)", "openrouter", 0.66, 1.98],
+  ["flash", "gemini-3.8-flash", "Gemini 3.8 Flash", "gemini", 0.75, 3.75],
+  ["opus", "claude-opus-5-5", "Claude Opus 5.5", "anthropic", 4.00, 20.00],
+  ["sol", "gpt-6.1-sol", "GPT Sol 6.1", "openai", 2.00, 10.00],
+  ["argon", "gemini-4-argon", "Gemini 4 Argon", "gemini", 2.00, 10.00],
+  ["kimi", "moonshotai/kimi-k3", "Kimi K3 (OpenRouter)", "openrouter", 3.00, 15.00],
+].map(([alias, id, name, provider, pin, pout, measured]) => ({alias, id, name, provider, pin, pout, measured: !!measured}));
+const MODEL = Object.fromEntries(MODELS.map(m => [m.alias, m]));
+// Tokens per lab per round in the pilot (no prompt caching), fitted as fixed + per source read: Sonnet's for Anthropic
+// models, Terra's for the rest. Reproduces the measured costs of both pilot models.
+const TOKENS = {anthropic: {inFixed: 5943, inPerSource: 1485, out: 330}, other: {inFixed: 4422, inPerSource: 1211, out: 260}};
+const NUM = ["labs", "batch", "gap", "archive", "rounds", "ringFrom", "from", "to", "explorers", "points", "nA"];
+const DEF = {labs: 8, batch: 10, gap: 0.025, state: "better", archive: 10, rounds: 40, network: "universal", ringFrom: 7, reports: "forward",
+             intervention: "none", from: 6, to: 15, explorers: 1, points: 1, nA: 4, mA: "sonnet", mB: "terra"};
+
+function read() {
+  const c = {};
+  for (const k of NUM) c[k] = +$(k).value;
+  c.state = $("state").value; c.reports = $("reports").value; c.mA = $("mA").value; c.mB = $("mB").value;
+  c.network = document.querySelector("input[name=network]:checked").value;
+  c.intervention = document.querySelector("input[name=intervention]:checked").value;
+  return c;
+}
+function write(c) {
+  for (const k of NUM) $(k).value = c[k];
+  $("state").value = c.state; $("reports").value = c.reports; $("mA").value = c.mA; $("mB").value = c.mB;
+  document.querySelector(`input[name=network][value=${c.network}]`).checked = true;
+  document.querySelector(`input[name=intervention][value=${c.intervention}]`).checked = true;
+}
+function check(c) {
+  const int = (k, lo, hi) => Number.isInteger(c[k]) && c[k] >= lo && c[k] <= hi;
+  if (!int("labs", 3, 30)) return "Labs: a whole number from 3 to 30.";
+  if (!int("batch", 1, 1000)) return "Trials per round: a whole number from 1 to 1,000.";
+  if (!(c.gap > 0 && c.gap <= 0.2)) return "Gap: more than 0 and at most 0.2.";
+  if (!int("archive", 0, 200)) return "Private starting trials: a whole number from 0 to 200.";
+  if (!int("rounds", 2, 200)) return "Rounds: a whole number from 2 to 200.";
+  if (c.network === "lateRing" && !int("ringFrom", 2, c.rounds)) return `The ring must take effect between round 2 and round ${c.rounds}.`;
+  if (c.intervention !== "none") {
+    if (!int("from", 1, c.rounds) || !int("to", c.from, c.rounds)) return `The incentive's rounds must lie within 1 to ${c.rounds}, first before last.`;
+    if (c.intervention === "explorer" && !int("explorers", 1, c.labs - 1)) return `Assigned explorers: 1 to ${c.labs - 1}.`;
+    if (c.intervention === "bonus" && !(c.points > 0 && c.points <= 20)) return "Bonus points: more than 0 and at most 20.";
+  }
+  if (!int("nA", 0, c.labs)) return `Labs on the first model: 0 to ${c.labs}.`;
+  return null;
+}
+function sync(c) {   // show only the fields that apply
+  $("ringFromRow").classList.toggle("off", c.network !== "lateRing"); $("ringFrom").disabled = c.network !== "lateRing";
+  document.querySelectorAll(".iv").forEach(r => { const on = c.intervention !== "none" && (!r.classList.contains("ex") || c.intervention === "explorer") && (!r.classList.contains("bo") || c.intervention === "bonus");
+    r.style.display = on ? "" : "none"; });
+}
+function refCfg(c, base) {
+  const net = base ? "universal" : c.network === "chosen" ? "universal" : c.network;
+  return {labs: c.labs, batch: c.batch, archive: c.archive, gap: c.gap, state: c.state, rounds: c.rounds, network: net, ringFrom: c.ringFrom,
+          reports: c.reports, intervention: base ? "none" : c.intervention, from: c.from, to: c.to, points: c.points, explorers: c.explorers};
+}
+function config(c) {
+  const net = {kind: {universal: "everyone_reads_everyone", chosen: "labs_choose_sources", ring: "ring", lateRing: "ring"}[c.network]};
+  if (c.network === "lateRing") net.ring_from_delivery_round = c.ringFrom;
+  net.posts_may_pass_on_received_records = c.reports === "forward";
+  const iv = c.intervention === "none" ? {kind: "none"} : c.intervention === "explorer"
+    ? {kind: "assigned_explorer", labs: c.explorers, assigned_method: "uncertain", rounds: [c.from, c.to]}
+    : {kind: "neglect_bonus", points: c.points, rounds: [c.from, c.to], rule: "bonus for the method fewer labs chose in the preceding round; none on an even split"};
+  const roster = [], groups = c.mA === c.mB ? [[c.mA, c.labs]] : [[c.mA, c.nA], [c.mB, c.labs - c.nA]];
+  for (const [a, k] of groups) if (k) roster.push({engine_alias: a, model: MODEL[a].id, provider: MODEL[a].provider, labs: k});
+  return {schema: "shape-of-inquiry-run-config/0",
+    world: {labs: c.labs, rounds: c.rounds, trials_per_round: c.batch, private_archive_trials: c.archive, known_rate: 0.5,
+            uncertain_rate_if_better: +(0.5 + c.gap).toFixed(4), uncertain_rate_if_worse: +(0.5 - c.gap).toFixed(4),
+            uncertain_method_is: c.state, prior_on_better: 0.5},
+    network: net, incentive: iv, roster, settings: {effort: "low", max_output_tokens: 16000}};
+}
+function cost(c) {
+  const N = c.labs, s = (t) => t === 1 ? 0 : (c.network === "ring" || (c.network === "lateRing" && t >= c.ringFrom)) ? 2 : N - 1;
+  let src = 0; for (let t = 1; t <= c.rounds; t++) src += s(t);
+  const perLab = (a) => { const m = MODEL[a], k = TOKENS[m.provider === "anthropic" ? "anthropic" : "other"];
+    return ((k.inFixed * c.rounds + k.inPerSource * src) * m.pin + k.out * c.rounds * m.pout) / 1e6; };
+  const nA = c.mA === c.mB ? N : c.nA;
+  return nA * perLab(c.mA) + (N - nA) * perLab(c.mB);
+}
+const pct = (x) => (x * 100).toFixed(1) + "%";
+function stat(label, v, b, sev, goodUp) {
+  const d = (v - b) * 100, cls = Math.abs(d) < 0.5 ? "" : (d > 0) === goodUp ? "up" : "down";
+  return `<div class="stat"><span>${label}</span><b>${pct(v)}</b><i class="${cls}">${Math.abs(d) < 0.05 ? "same as everyone-reads-everyone" : (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1) + " points vs everyone-reads-everyone"}</i></div>`;
+}
+function curve(r, b, c) {
+  const svg = $("curve"); svg.replaceChildren();
+  const L = 40, T = 10, W = 505, H = 170, R = c.rounds;
+  const X = (t) => L + (R === 1 ? 0 : (t - 1) * W / (R - 1)), Y = (v) => T + H - v * H;
+  for (const v of [0, .25, .5, .75, 1]) { svg.append(el("line", {x1: L, x2: L + W, y1: Y(v), y2: Y(v), stroke: "var(--lattice)"})); svg.append(el("text", {x: L - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, "font-family": "var(--sans)", fill: "var(--muted)"}, Math.round(v * 100) + "%")); }
+  if (c.intervention !== "none") svg.append(el("rect", {x: X(c.from) - 2, y: T, width: Math.max(4, X(c.to) - X(c.from) + 4), height: H, fill: "var(--gold)", opacity: .14}));
+  if (c.network === "lateRing") svg.append(el("line", {x1: X(c.ringFrom), x2: X(c.ringFrom), y1: T, y2: T + H, stroke: "var(--ink)", "stroke-dasharray": "3 3"}));
+  const line = (arr, col, w) => svg.append(el("polyline", {points: arr.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join(" "), fill: "none", stroke: col, "stroke-width": w, "stroke-linejoin": "round"}));
+  line(b.curve, "var(--edge)", 2); line(r.curve, "var(--b)", 2.6);
+  const step = R <= 20 ? 5 : R <= 60 ? 10 : 20;
+  for (let t = 1; t <= R; t++) if (t === 1 || t % step === 0) svg.append(el("text", {x: X(t), y: T + H + 16, "text-anchor": "middle", "font-size": 11, "font-family": "var(--sans)", fill: "var(--muted)"}, t));
+  svg.append(el("text", {x: L + W / 2, y: T + H + 34, "text-anchor": "middle", "font-size": 12, "font-family": "var(--sans)", fill: "var(--ink)"}, "round"));
+}
+// the community picture: labs around a circle, edges = who reads whom, shape = model group,
+// vibrating rings = trials each lab runs per round (one ring per power of ten), orange = assigned explorer
+function community(c) {
+  const svg = $("comm"); svg.replaceChildren();
+  const N = c.labs, cx = 280, cy = 165, R = 128, nodeR = Math.max(7, Math.min(17, 150 / N));
+  const pos = (i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; };
+  const nA = c.mA === c.mB ? N : c.nA, ring = new Set(), edge = (i, j, attrs) => { const [x1, y1] = pos(i), [x2, y2] = pos(j); svg.append(el("line", {x1, y1, x2, y2, ...attrs})); };
+  for (let i = 0; i < N; i++) ring.add(Math.min(i, (i + 1) % N) + "-" + Math.max(i, (i + 1) % N));
+  const isRing = c.network === "ring", late = c.network === "lateRing";
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+    const r = ring.has(i + "-" + j);
+    if (isRing && !r) continue;
+    if (c.network === "chosen") edge(i, j, {stroke: "var(--edge)", "stroke-width": 1, "stroke-dasharray": "2 4", opacity: .8});
+    else if (late && !r) edge(i, j, {stroke: "var(--edge)", "stroke-width": 1, "stroke-dasharray": "5 4", opacity: .7});
+    else edge(i, j, {stroke: r && (isRing || late) ? "var(--ink)" : "var(--edge)", "stroke-width": r && (isRing || late) ? 2 : 1, opacity: r && (isRing || late) ? 1 : .55});
+  }
+  const rings = 1 + Math.round(Math.log10(Math.max(1, c.batch))), dur = Math.max(.18, .9 - .17 * Math.log10(Math.max(1, c.batch)));
+  for (let i = 0; i < N; i++) {
+    const [x, y] = pos(i), g = el("g"), groupA = i < nA, explorer = c.intervention === "explorer" && i < c.explorers;
+    for (let k = 1; k <= rings; k++) {
+      const rr = nodeR + 3 + k * 3.2, attrs = {fill: "none", stroke: "var(--b)", "stroke-width": 1, opacity: (0.75 - k * 0.12).toFixed(2), class: "vib", style: `--d:${(dur * (0.8 + 0.15 * k)).toFixed(2)}s;animation-delay:${(-((i * 0.37 + k * 0.21) % 1) * dur).toFixed(2)}s`};
+      g.append(groupA ? el("circle", {cx: x, cy: y, r: rr, ...attrs}) : el("rect", {x: x - rr, y: y - rr, width: 2 * rr, height: 2 * rr, ...attrs}));
+    }
+    const fill = groupA ? "var(--ink)" : "var(--card)";
+    g.append(groupA ? el("circle", {cx: x, cy: y, r: nodeR, fill, stroke: "var(--ink)", "stroke-width": 1.5}) : el("rect", {x: x - nodeR, y: y - nodeR, width: 2 * nodeR, height: 2 * nodeR, fill, stroke: "var(--ink)", "stroke-width": 1.5}));
+    if (explorer) g.append(el("circle", {cx: x, cy: y, r: nodeR + 4, fill: "none", stroke: "var(--gold)", "stroke-width": 3}));
+    if (N <= 16) g.append(el("text", {x, y: y + 4, "text-anchor": "middle", "font-size": Math.min(11, nodeR), "font-weight": 600, "font-family": "var(--sans)", fill: groupA ? "var(--paper)" : "var(--ink)"}, i + 1));
+    svg.append(g);
+  }
+  const label = (t, y, col = "var(--muted)") => svg.append(el("text", {x: cx, y, "text-anchor": "middle", "font-size": 12, "font-weight": 500, "font-family": "var(--sans)", fill: col, "paint-order": "stroke", stroke: "var(--card)", "stroke-width": 5, "stroke-linejoin": "round"}, t));
+  label({universal: "everyone reads everyone", chosen: "labs choose whom to read", ring: "ring: each lab reads its two neighbours", lateRing: `everyone reads everyone, then a ring from round ${c.ringFrom}`}[c.network], cy - 4);
+  label(`${c.batch.toLocaleString()} trial${c.batch === 1 ? "" : "s"} per lab per round · ${c.rounds} rounds`, cy + 14);
+  if (c.intervention === "bonus") label(`bonus of ${c.points} for the neglected method, rounds ${c.from}–${c.to}`, cy + 32, "var(--gold)");
+  if (c.intervention === "explorer") label(`${c.explorers} assigned explorer${c.explorers > 1 ? "s" : ""}, rounds ${c.from}–${c.to}`, cy + 32, "var(--gold)");
+  const k = $("commkey"); k.replaceChildren();
+  const add = (html) => { const s = document.createElement("span"); s.innerHTML = html; k.append(s); };
+  const name = (a) => MODEL[a].name.replace(/[<>&]/g, "");
+  if (nA > 0) add(`<span class="ci" style="background:var(--ink)"></span>${name(c.mA)} × ${nA}`);
+  if (N - nA > 0) add(`<span class="sq"></span>${name(c.mB)} × ${N - nA}`);
+  add(`<span class="ci" style="border:1px solid var(--b)"></span>rings: trials per round (one per power of ten)`);
+  if (c.intervention === "explorer") add(`<span class="ci" style="border:3px solid var(--gold)"></span>assigned explorer`);
+  svg.setAttribute("aria-label", `${N} labs: ${k.textContent}. ${svg.querySelector("text").textContent}.`);
+}
+let timer = null;
+function update() {
+  const c = read(); sync(c);
+  const e = check(c); $("err").textContent = e || "";
+  if (e) return;
+  community(c);
+  const cfg = config(c);
+  $("cfg").textContent = JSON.stringify(cfg, null, 1);
+  const usd = cost(c);
+  $("cost").innerHTML = `About <b>$${usd < 10 ? usd.toFixed(2) : Math.round(usd).toLocaleString()}</b> for one community of ${c.labs} labs over ${c.rounds} rounds.`;
+  const used = c.mA === c.mB ? [MODEL[c.mA]] : [MODEL[c.mA], MODEL[c.mB]].filter((m, i) => i === 0 ? c.nA > 0 : c.labs - c.nA > 0);
+  const unmeasured = used.filter(m => !m.measured).map(m => m.name);
+  $("roster").textContent = c.mA === c.mB ? `All ${c.labs} labs on ${MODEL[c.mA].name}.` : `${c.nA} lab${c.nA === 1 ? "" : "s"} on ${MODEL[c.mA].name}, ${c.labs - c.nA} on ${MODEL[c.mB].name}.`;
+  $("costnote").textContent = "Priced from the token counts of the pilot's Sonnet and Terra labs (no prompt caching): a lab reading more posts costs more. In the pilot a ring community of eight cost $4.68–4.86 and an everyone-reads-everyone one $7.76–8.08. " +
+    (unmeasured.length ? `${unmeasured.join(" and ")} ${unmeasured.length > 1 ? "have" : "has"} not been run in this study: the estimate assumes ${unmeasured.length > 1 ? "they write" : "it writes"} as much as the pilot's models did, and a model that reasons at length or retries will cost more.` : "");
+  try { history.replaceState(null, "", "?" + new URLSearchParams(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, String(v)]))).toString()); } catch (x) {}
+  $("refnote").textContent = "Running " + WORLDS.toLocaleString() + " worlds…";
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const t0 = performance.now();
+    const r = SOIREF.simulate(refCfg(c, false), WORLDS, 1), b = SOIREF.simulate(refCfg(c, true), WORLDS, 1);
+    const better = c.state === "better" ? "the uncertain method" : "the known method";
+    $("refnote").textContent = `${WORLDS.toLocaleString()} simulated worlds, the better method being ${better}. Counted at round ${c.rounds}; standard errors about ${(Math.max(r.seCorrect, r.seWrong) * 100).toFixed(1)} points.` + (c.network === "chosen" ? " Labs choosing sources is shown as everyone reads everyone (see below)." : "");
+    $("stats").innerHTML = stat("All labs on the better method", r.correct, b.correct, r.seCorrect, true) + stat("All labs on the worse method", r.wrong, b.wrong, r.seWrong, false) + stat("Share of lab-rounds on the better method", r.betterShare, b.betterShare, 0, true);
+    curve(r, b, c);
+    $("curve").setAttribute("aria-label", `Share of labs on the better method by round: ending at ${pct(r.curve[c.rounds - 1])} in this setting and ${pct(b.curve[c.rounds - 1])} when everyone reads everyone.`);
+  }, 60);
+}
+// start from the URL (a pin from the parameter-space page passes labs, trials and gap)
+const q = new URLSearchParams(location.search), c0 = {...DEF};
+for (const k of Object.keys(DEF)) if (q.has(k)) c0[k] = typeof DEF[k] === "number" ? +q.get(k) : q.get(k);
+if (q.has("trials")) c0.batch = +q.get("trials");
+// the scientists, trials and gap come from the parameter map: a pin's link, or else the last pin dropped there
+let pin = null;
+if (q.has("labs") && !q.has("network")) pin = {labs: +q.get("labs"), trials: +q.get("trials") || DEF.batch, gap: +q.get("gap") || DEF.gap};
+else if (!location.search) { try { pin = JSON.parse(localStorage.getItem("soi-pin")); } catch (e) {} }
+if (pin && [pin.labs, pin.trials, pin.gap].every(Number.isFinite)) {
+  c0.labs = Math.max(3, Math.min(30, Math.round(pin.labs))); c0.batch = pin.trials; c0.gap = pin.gap;
+  const pn = $("pinnote");
+  pn.textContent = `From your pin on the parameter map: ${pin.labs} scientists, ${pin.trials.toLocaleString()} trial${pin.trials === 1 ? "" : "s"} per round, gap ${pin.gap}. `
+    + (pin.labs > 30 ? `Runs here are capped at 30 labs, so labs is set to 30. ` : "");
+  const a = document.createElement("a"); a.href = "explore.html"; a.textContent = "Move the pin"; pn.append(a);
+  if (!q.has("nA")) c0.nA = Math.floor(c0.labs / 2);
+} else if (q.has("labs") && !q.has("nA")) c0.nA = Math.floor(c0.labs / 2);
+for (const id of ["mA", "mB"]) {
+  const sel = $(id);
+  for (const [label, list] of [["Run in the pilot", MODELS.filter(m => m.measured)], ["Not yet run in this study", MODELS.filter(m => !m.measured)]]) {
+    const g = document.createElement("optgroup"); g.label = label;
+    for (const m of list) { const o = document.createElement("option"); o.value = m.alias; o.textContent = m.name + (m.pin <= 0.1 ? " · cheap" : ""); g.append(o); }
+    sel.append(g);
+  }
+  if (!MODEL[c0[id]]) c0[id] = DEF[id];
+}
+if (!["universal", "chosen", "ring", "lateRing"].includes(c0.network)) c0.network = DEF.network;
+if (!["none", "explorer", "bonus"].includes(c0.intervention)) c0.intervention = DEF.intervention;
+if (!["better", "worse"].includes(c0.state)) c0.state = DEF.state;
+if (!["forward", "own"].includes(c0.reports)) c0.reports = DEF.reports;
+write(c0);
+$("f").addEventListener("input", update); $("f").addEventListener("change", update);
+$("dl").onclick = () => { const c = read(); if (check(c)) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(config(c), null, 2) + "\n"], {type: "application/json"})); a.download = "run_config.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const copy = (b, text) => { try { navigator.clipboard.writeText(text); const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1200); } catch (e) { b.textContent = "Copy failed"; } };
+$("cp").onclick = () => copy($("cp"), $("cfg").textContent);
+$("link").onclick = () => copy($("link"), location.href);
+update();
+</script>
+</body></html>

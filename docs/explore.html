@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parameter space</title>
+<meta name="description" content="A rotatable 3-D map of Rosenstock, Bruner and O'Connor's parameter space: choose trials per round with the slider, then move over the surface to choose a community size and a gap between theories, and pin a setting to run.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.pgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+#map{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;user-select:none}
+#map.drag{cursor:grabbing}
+#map polygon.q{stroke:var(--card);stroke-width:.35}
+.trow{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:.9rem;margin:2px 0 4px}
+.trow .sl{flex:1;min-width:160px}.trow input{width:100%;margin:0;accent-color:var(--b)}
+.trow b{font-variant-numeric:tabular-nums;min-width:4.5em}
+.ticks{position:relative;height:1.1em;font-family:var(--sans);font-size:.72rem;color:var(--muted);margin:2px 8px 8px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+@media (max-width:520px){.trow{flex-wrap:wrap}.trow .sl{flex-basis:100%}.ticks span:nth-child(2),.ticks span:nth-child(5),.ticks span:nth-child(8){display:none}}
+.viewbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0}
+.big{font-family:var(--sans);font-size:1.05rem;line-height:1.45;margin:4px 0 10px}
+.big b{font-variant-numeric:tabular-nums}
+.bars{font-family:var(--sans);font-size:.85rem;margin:8px 0 12px}
+.bar{display:grid;grid-template-columns:92px 1fr 56px;gap:8px;align-items:center;margin:5px 0}
+.track{height:16px;background:var(--paper);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--b)}
+.fill.co{background:var(--edge)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.eff{font-family:var(--sans);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.pin{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.scale{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:.75rem;color:var(--muted);margin-top:6px}
+.scale .ramp{flex:0 1 220px;height:10px;border:1px solid var(--line);border-radius:3px}
+</style></head>
+<body><div class="wrap">
+<h1>Where networks go wrong</h1>
+<p class="lede">Choose a research problem: how many trials each scientist runs per round (the slider), how many scientists there are, and how much better the better theory is (move over the surface). Height and colour show how much more often idealized Bayesian scientists on a sparse cycle reach the better theory than the same scientists fully connected: the size of the Zollman effect at that point. Drag to turn the map; click to drop a pin.</p>
+<div class="pgrid">
+  <div class="card">
+    <div class="trow"><label for="tr">Trials per round</label><b id="trv"></b><div class="sl"><input type="range" id="tr" min="0" max="8" step="1"><div class="ticks" id="ticks" aria-hidden="true"></div></div></div>
+    <svg id="map" viewBox="0 0 640 500" role="img" aria-label="3-D parameter-space surface; drag to rotate, move the pointer to read a setting, click to pin it"></svg>
+    <div class="viewbtns sans"><button id="v3">Tilted view</button><button id="vtop">Top view</button><span class="note">Drag the map to turn it.</span></div>
+    <div class="scale"><span>cycle worse</span><span class="ramp" id="ramp"></span><span id="scalemax">cycle better</span></div>
+    <p class="note" id="mapnote"></p>
+  </div>
+  <div class="card" id="read" aria-live="polite"></div>
+</div>
+<h2>What the map is, and isn't</h2>
+<div class="prose">
+<p class="note">Each point on the grid is 10,000 simulated communities of the Bala–Goyal / Zollman model in O'Connor's known-method version: one method known to succeed half the time, the other succeeding with probability 0.5 + gap, scientists unsure whether it is 0.5 + gap or 0.5 − gap, uniform random starting credences, every tester running the given number of trials each round, Bayesian updating on its own and its neighbours' results, each choosing whichever method it currently thinks better. A community counts as right when every credence passes 0.9999 for the better theory and wrong when nobody tests it any more. Shares are of settled communities; between computed points the surface and the readout are interpolated, but the trials slider only stops at computed values. Below 10 trials per round the smallest gap (0.0025) is not computed: there it takes hundreds of thousands of rounds to settle. <span id="check"></span></p>
+<p class="note">The language-agent pilot differs in ways the map leaves out: private starting archives, forwarding, two stated possible rates with even odds rather than spread-out priors, a forty-round horizon instead of running until settled, and language models instead of Bayesian agents. The map says where the problem is hard for idealized agents; the <a href="runs.html">runs</a> show what language agents did in one such place.</p>
+</div>
+<footer>Simulation code: <code>tools/sweeps/</code> in the repository. <a href="about.html">About the study</a>.</footer>
+</div>
+<script src="assets/common.js"></script>
+<script>
+nav("explore.html");
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+const PILOT = {pop: 8, trials: 10, gap: 0.025};
+const ZLO = -2, ZHI = 10, SUB = 3;          // z range in points (fixed across slices); sub-quads per grid step
+const CX = 330, CY = 250, K = 410, ZS = 0.42; // projection centre, scale, height of the z range in plan units
+const VIEW3 = {yaw: -2.82, pitch: 0.55}, VIEWTOP = {yaw: 0, pitch: Math.PI / 2};
+let S, ti = 3, view = {...VIEW3}, cur = null, pinned = null;
+
+const share = (c) => c[0] + c[1] ? c[0] / (c[0] + c[1]) : NaN;
+const cellAt = (t, i, j) => S.cells[t][i][j];
+function cellVals(t, i, j) { const c = cellAt(t, i, j); if (!c) return null; const [cy, co] = c; return {cy: share(cy), co: share(co), rcy: cy[3], rco: co[3], ucy: cy[2] / S.runs, uco: co[2] / S.runs}; }
+function idx(v, arr) {
+  if (v <= arr[0]) return 0; if (v >= arr[arr.length - 1]) return arr.length - 1;
+  let k = 0; while (arr[k + 1] < v) k++;
+  return k + Math.log(v / arr[k]) / Math.log(arr[k + 1] / arr[k]);
+}
+function val(f, arr) { const k = Math.min(Math.floor(f), arr.length - 2), t = f - k; return arr[k] * Math.pow(arr[k + 1] / arr[k], t); }
+function interp(t, fy, fx) {   // bilinear on shares and log rounds; null if a corner is missing
+  const i = Math.min(Math.floor(fy), S.pops.length - 2), j = Math.min(Math.floor(fx), S.gaps.length - 2), a = fy - i, b = fx - j;
+  const q = [cellVals(t, i, j), cellVals(t, i, j + 1), cellVals(t, i + 1, j), cellVals(t, i + 1, j + 1)];
+  if (q.some(o => !o)) return null;
+  const mix = (k, lg) => { const v = q.map(o => lg ? Math.log(o[k] || 1) : o[k]); const r = (1 - a) * ((1 - b) * v[0] + b * v[1]) + a * ((1 - b) * v[2] + b * v[3]); return lg ? Math.exp(r) : r; };
+  return {cy: mix("cy"), co: mix("co"), rcy: mix("rcy", 1), rco: mix("rco", 1), ucy: mix("ucy"), uco: mix("uco")};
+}
+const effAt = (t, fy, fx) => { const v = interp(t, fy, fx); return v ? (v.cy - v.co) * 100 : null; };
+const nx = () => S.gaps.length, ny = () => S.pops.length;
+
+// 3-D: plan coordinates X (gap) and Y (scientists) in [-.5, .5], height Z from the effect
+function proj(fx, fy, e) {
+  const X = fx / (nx() - 1) - .5, Y = fy / (ny() - 1) - .5, Z = ((e - ZLO) / (ZHI - ZLO) - .5) * ZS;
+  const c = Math.cos(view.yaw), s = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+  const x1 = X * c - Y * s, d = X * s + Y * c;
+  return {x: CX + K * x1, y: CY - K * (Z * cp + d * sp), depth: d * cp - Z * sp};
+}
+function colour(e) {   // orange for cycle better, blue for cycle worse
+  const max = ZHI * .8, t = Math.max(-1, Math.min(1, e / max));
+  return t >= 0 ? `color-mix(in srgb, var(--gold) ${Math.round(t * 88)}%, var(--card))` : `color-mix(in srgb, var(--b) ${Math.round(-t * 160)}%, var(--card))`;
+}
+function settings(t, fy, fx) {
+  return {pop: Math.round(val(fy, S.pops)), trials: S.trials[t], gap: +val(fx, S.gaps).toPrecision(2)};
+}
+function fit() {   // frame the box's eight corners (they move continuously as the map turns) plus room for the labels
+  const ys = [];
+  for (const z of [ZLO, ZHI]) for (const [a, c] of [[0, 0], [nx() - 1, 0], [nx() - 1, ny() - 1], [0, ny() - 1]]) ys.push(proj(a, c, z).y);
+  const top = Math.min(...ys) - 34, bot = Math.max(...ys) + 50;
+  $("map").setAttribute("viewBox", `0 ${top.toFixed(1)} 640 ${(bot - top).toFixed(1)}`);
+}
+function draw() {
+  const svg = $("map"); svg.replaceChildren();
+  const t = ti, polys = [];
+  const P = (fx, fy, e) => proj(fx, fy, e);
+  // floor and the zero level
+  const box = (z, attrs) => { const c = [[0, 0], [nx() - 1, 0], [nx() - 1, ny() - 1], [0, ny() - 1]].map(([a, b]) => P(a, b, z)); svg.append(el("polygon", {points: c.map(p => `${p.x},${p.y}`).join(" "), ...attrs})); return c; };
+  const floor = box(ZLO, {fill: "var(--paper)", stroke: "var(--line)", "stroke-width": 1});
+  for (let j = 0; j < nx(); j++) { const a = P(j, 0, ZLO), b = P(j, ny() - 1, ZLO); svg.append(el("line", {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--lattice)"})); }
+  for (let i = 0; i < ny(); i++) { const a = P(0, i, ZLO), b = P(nx() - 1, i, ZLO); svg.append(el("line", {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--lattice)"})); }
+  // surface: sub-quads, painted back to front
+  for (let i = 0; i < ny() - 1; i++) for (let j = 0; j < nx() - 1; j++) {
+    if (!cellAt(t, i, j) || !cellAt(t, i + 1, j) || !cellAt(t, i, j + 1) || !cellAt(t, i + 1, j + 1)) continue;
+    for (let u = 0; u < SUB; u++) for (let w = 0; w < SUB; w++) {
+      const fy0 = i + u / SUB, fy1 = i + (u + 1) / SUB, fx0 = j + w / SUB, fx1 = j + (w + 1) / SUB;
+      const pts = [[fx0, fy0], [fx1, fy0], [fx1, fy1], [fx0, fy1]].map(([a, b]) => P(a, b, effAt(t, b, a)));
+      const fc = (fy0 + fy1) / 2, fxc = (fx0 + fx1) / 2;
+      polys.push({pts, depth: pts.reduce((s, p) => s + p.depth, 0) / 4, e: effAt(t, fc, fxc), fy: fc, fx: fxc});
+    }
+  }
+  polys.sort((a, b) => b.depth - a.depth);
+  const zeroDrawn = polys.length && ZLO < 0;
+  for (const q of polys) {
+    const pg = el("polygon", {class: "q", points: q.pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "), fill: colour(q.e)});
+    pg.dataset.fy = q.fy; pg.dataset.fx = q.fx; svg.append(pg);
+  }
+  // z axis on the back-left corner
+  const corners = [[0, 0], [nx() - 1, 0], [nx() - 1, ny() - 1], [0, ny() - 1]];
+  const zc = view.pitch > 1.45 ? null : corners.map(([a, b]) => ({a, b, p: P(a, b, ZLO)})).sort((u, v) => u.p.x - v.p.x)[0];
+  if (zc) {
+    const top = P(zc.a, zc.b, ZHI); svg.append(el("line", {x1: zc.p.x, y1: zc.p.y, x2: top.x, y2: top.y, stroke: "var(--line)"}));
+    for (let z = 0; z <= ZHI; z += 2) { const p = P(zc.a, zc.b, z); svg.append(el("line", {x1: p.x - 4, y1: p.y, x2: p.x, y2: p.y, stroke: "var(--line)"})); svg.append(el("text", {x: p.x - 7, y: p.y + 4, "text-anchor": "end", "font-size": 10.5, "font-family": "var(--sans)", fill: "var(--muted)"}, (z > 0 ? "+" : "") + z)); }
+    svg.append(el("text", {x: Math.max(4, top.x - 30), y: top.y - 12, "text-anchor": "start", "font-size": 11.5, "font-family": "var(--sans)", fill: "var(--ink)"}, "cycle − complete (points)"));
+  }
+  // axis ticks on the front edges
+  const front = (cands) => cands.sort((u, v) => u.d - v.d)[0];
+  const yEdge = front([{v: 0, d: P(0, 0, ZLO).depth + P(nx() - 1, 0, ZLO).depth}, {v: ny() - 1, d: P(0, ny() - 1, ZLO).depth + P(nx() - 1, ny() - 1, ZLO).depth}]).v;
+  const xEdge = front([{v: 0, d: P(0, 0, ZLO).depth + P(0, ny() - 1, ZLO).depth}, {v: nx() - 1, d: P(nx() - 1, 0, ZLO).depth + P(nx() - 1, ny() - 1, ZLO).depth}]).v;
+  const lab = (p, dir, txt, size = 10.5, col = "var(--muted)") => {   // keep labels inside the 640-wide frame
+    let x = p.x + dir.x, anchor = dir.x < -2 ? "end" : dir.x > 2 ? "start" : "middle";
+    const w = txt.length * size * 0.55, left = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
+    if (left + w > 636) { x = 636; anchor = "end"; } else if (left < 4) { x = 4; anchor = "start"; }
+    svg.append(el("text", {x, y: p.y + dir.y + 4, "text-anchor": anchor, "font-size": size, "font-family": "var(--sans)", fill: col, "pointer-events": "none"}, txt));
+  };
+  const out = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1; return {x: dx / n * 14, y: dy / n * 14}; };
+  const mid = P((nx() - 1) / 2, (ny() - 1) / 2, ZLO);
+  S.gaps.forEach((g, j) => { if (j % 2 && nx() > 6) return; const p = P(j, yEdge, ZLO); lab(p, out(mid, p), String(g)); });
+  S.pops.forEach((v, i) => { if (i % 2 || i === 0) return; const p = P(xEdge, i, ZLO); lab(p, out(mid, p), String(v)); });
+  const gm = P((nx() - 1) / 2, yEdge, ZLO), pm = P(xEdge, (ny() - 1) / 2, ZLO);
+  const og = out(mid, gm), op = out(mid, pm);
+  lab(gm, {x: og.x * 2.6, y: og.y * 2.6}, "gap (better theory: 0.5 + gap)", 12, "var(--ink)");
+  lab(pm, {x: op.x * 2.6, y: op.y * 2.6}, "scientists", 12, "var(--ink)");
+  // the pilot
+  // Is screen point m (with depth) behind some part of the surface? The surface right over the stem is ignored
+  // (the line hangs under it everywhere); only slopes elsewhere, nearer the viewer, hide it.
+  const inPoly = (m, pts) => { let c = false; for (let k = 0, l = pts.length - 1; k < pts.length; l = k++) { const A = pts[k], B = pts[l]; if ((A.y > m.y) !== (B.y > m.y) && m.x < (B.x - A.x) * (m.y - A.y) / (B.y - A.y) + A.x) c = !c; } return c; };
+  const hidden = (m, fy, fx) => polys.some(q => Math.hypot(q.fx - fx, q.fy - fy) > 0.75 && q.depth < m.depth - 0.004 && inPoly(m, q.pts));
+  const stem = (fy, fx, attrs, headR, label) => {
+    const e = effAt(t, fy, fx); if (e == null) return;
+    const a = P(fx, fy, ZLO), b = P(fx, fy, e), g = el("g", {"pointer-events": "none"});
+    const N = 40, runs = [];
+    for (let k = 0; k < N; k++) {
+      const z0 = ZLO + (e - ZLO) * k / N, z1 = ZLO + (e - ZLO) * (k + 1) / N, h = hidden(P(fx, fy, (z0 + z1) / 2), fy, fx);
+      if (runs.length && runs[runs.length - 1].h === h) runs[runs.length - 1].z1 = z1; else runs.push({h, z0, z1});
+    }
+    for (const r of runs) {
+      const u = P(fx, fy, r.z0), v = P(fx, fy, r.z1);
+      g.append(el("line", {x1: u.x, y1: u.y, x2: v.x, y2: v.y, stroke: "var(--ink)", "stroke-width": 1.5, ...(r.h ? {"stroke-opacity": .3, "stroke-dasharray": "3 3"} : {})}));
+    }
+    g.append(el("circle", {cx: a.x, cy: a.y, r: 2.5, fill: "var(--ink)", ...(hidden(a, fy, fx) ? {opacity: .3} : {})}));
+    const hh = hidden(b, fy, fx);
+    g.append(el("circle", {cx: b.x, cy: b.y, r: headR, ...attrs, ...(hh ? {opacity: .4} : {})}));
+    if (label) g.append(el("text", {x: b.x + 11, y: b.y - 9, "font-size": 12, "font-weight": 700, "paint-order": "stroke", stroke: "var(--card)", "stroke-width": 3, "font-family": "var(--sans)", fill: "var(--ink)", ...(hh ? {opacity: .5} : {})}, label));
+    svg.append(g);
+  };
+  if (S.trials[t] === PILOT.trials) stem(idx(PILOT.pop, S.pops), idx(PILOT.gap, S.gaps), {fill: "none", stroke: "var(--ink)", "stroke-width": 2.5}, 8, "our pilot");
+  if (pinned && pinned.t === t) stem(pinned.fy, pinned.fx, {fill: "var(--b)", stroke: "var(--card)", "stroke-width": 2}, 7);
+  const hov = el("circle", {id: "hov", cx: CX, cy: CY, r: 5, fill: "var(--ink)", stroke: "var(--card)", "stroke-width": 1.5, "pointer-events": "none", visibility: "hidden"}); svg.append(hov);
+  if (cur) moveHover(cur.fy, cur.fx);
+  fit();
+  $("ramp").style.background = `linear-gradient(90deg, ${colour(ZLO)}, var(--card) 18%, ${colour(ZHI * .8)})`;
+  $("scalemax").textContent = `cycle better (scale to +${ZHI * .8} points)`;
+  const have = S.cells[t].flat().filter(Boolean).length;
+  $("mapnote").textContent = have < 2 * nx() ? `Trials ${S.trials[t].toLocaleString()} per round: still being computed (only the 8-scientist row so far).`
+    : `${S.trials[t].toLocaleString()} trial${S.trials[t] > 1 ? "s" : ""} per scientist per round.` + (S.trials[t] === 10 ? " The ringed stem is our pilot (8 labs, gap 0.025)." : "") + (S.trials[t] === 1000 ? " Rosenstock, Bruner and O'Connor's Figure 6 used 1,000." : "");
+}
+function moveHover(fy, fx) {
+  const h = $("hov"), e = effAt(ti, fy, fx); if (!h || e == null) return;
+  const p = proj(fx, fy, e); h.setAttribute("cx", p.x); h.setAttribute("cy", p.y); h.setAttribute("visibility", "visible");
+}
+const pct = (v) => (v * 100).toFixed(1) + "%";
+const rounds = (r) => r >= 100 ? Math.round(r).toLocaleString() : r.toFixed(r < 10 ? 1 : 0);
+function block(t, fy, fx, title) {
+  const s = settings(t, fy, fx), v = interp(t, fy, fx), e = (v.cy - v.co) * 100;
+  const d = document.createElement("div");
+  const h3 = document.createElement("h3"); h3.textContent = title; d.append(h3);
+  const big = document.createElement("div"); big.className = "big";
+  big.innerHTML = `<b>${s.pop}</b> scientists · <b>${s.trials.toLocaleString()}</b> trial${s.trials > 1 ? "s" : ""} per round · better theory succeeds <b>${(0.5 + s.gap).toFixed(4).replace(/0+$/, "")}</b> vs 0.5`;
+  d.append(big);
+  const eff = document.createElement("div"); eff.className = "eff"; eff.style.color = e >= .5 ? "var(--gold)" : e <= -.5 ? "var(--b)" : "var(--muted)";
+  eff.textContent = (e >= 0 ? "+" : "−") + Math.abs(e).toFixed(1) + " points"; d.append(eff);
+  const lbl = document.createElement("div"); lbl.className = "note"; lbl.textContent = e >= .5 ? "the sparse cycle reaches the better theory more often: a Zollman effect" : e <= -.5 ? "full connection does better here" : "network structure makes almost no difference here"; d.append(lbl);
+  const bars = document.createElement("div"); bars.className = "bars";
+  bars.innerHTML = `<div class="bar"><span>Cycle</span><span class="track"><span class="fill" style="display:block;width:${v.cy * 100}%"></span></span><span class="num">${pct(v.cy)}</span></div>
+    <div class="bar"><span>Complete</span><span class="track"><span class="fill co" style="display:block;width:${v.co * 100}%"></span></span><span class="num">${pct(v.co)}</span></div>`;
+  d.append(bars);
+  const sp = document.createElement("div"); sp.className = "note";
+  sp.textContent = `Rounds to agree on the better theory, when they do: cycle about ${rounds(v.rcy)}, complete about ${rounds(v.rco)}.` +
+    (v.ucy + v.uco > .005 ? ` Not settled within 200,000 rounds: cycle ${pct(v.ucy)}, complete ${pct(v.uco)}.` : "");
+  d.append(sp);
+  return [d, s];
+}
+function readout() {
+  const R = $("read"); R.replaceChildren();
+  if (cur && interp(ti, cur.fy, cur.fx)) R.append(block(ti, cur.fy, cur.fx, "At the pointer")[0]);
+  else { const p = document.createElement("p"); p.className = "note"; p.textContent = "Move the pointer over the surface (or tap it). Click to drop a pin on a setting; drag to turn the map."; R.append(p); }
+  if (pinned && interp(pinned.t, pinned.fy, pinned.fx)) {
+    const [d, s] = block(pinned.t, pinned.fy, pinned.fx, "Pinned" + (pinned.t !== ti ? ` (at ${S.trials[pinned.t].toLocaleString()} trials per round)` : ""));
+    d.className = "pin";
+    const cfg = {labs: s.pop, trials_per_round: s.trials, uncertain_rate_if_better: +(0.5 + s.gap).toFixed(4), uncertain_rate_if_worse: +(0.5 - s.gap).toFixed(4), known_rate: 0.5};
+    const pre = document.createElement("pre"); pre.textContent = JSON.stringify(cfg, null, 1); d.append(pre);
+    const b = document.createElement("button"); b.textContent = "Copy settings";
+    b.onclick = () => { try { navigator.clipboard.writeText(JSON.stringify(cfg)); b.textContent = "Copied"; } catch (e) { b.textContent = "Copy failed"; } };
+    const go = document.createElement("a"); go.className = "sans"; go.style.marginLeft = "12px"; go.style.fontWeight = "600";
+    go.href = `build.html?labs=${s.pop}&trials=${s.trials}&gap=${s.gap}`; go.textContent = "Build a run from this setting →";
+    d.append(b, go); R.append(d);
+  }
+}
+function savePin() {   // the build page starts from the last pin dropped here
+  const s = settings(pinned.t, pinned.fy, pinned.fx);
+  try { localStorage.setItem("soi-pin", JSON.stringify({labs: s.pop, trials: s.trials, gap: s.gap})); } catch (e) {}
+}
+function setTrials(k) {
+  ti = k; $("tr").value = k; $("trv").textContent = S.trials[k].toLocaleString();
+  $("tr").setAttribute("aria-valuetext", `${S.trials[k]} trials per round`);
+  draw(); readout();
+}
+function setView(v) { view = {...v}; $("v3").classList.toggle("on", v === VIEW3); $("vtop").classList.toggle("on", v === VIEWTOP); draw(); }
+getJSON("data/sweeps.json").then(d => {
+  S = d;
+  $("tr").max = S.trials.length - 1;
+  S.trials.forEach((t, k) => { const s = document.createElement("span"); s.textContent = t.toLocaleString(); s.style.left = (k / (S.trials.length - 1) * 100) + "%"; $("ticks").append(s); });
+  if (S.check) $("check").textContent = `The 1,000-trial slice comes from the same code as our reproduction of Rosenstock, Bruner and O'Connor's (2017) check value (100 scientists, gap 0.001: ${(S.check.complete * 100).toFixed(2)}% complete against their published 99.12%).`;
+  $("tr").addEventListener("input", (e) => setTrials(+e.target.value));
+  $("v3").onclick = () => setView(VIEW3); $("vtop").onclick = () => setView(VIEWTOP);
+  const svg = $("map");
+  let drag = null;
+  const target = (e) => { const g = document.elementFromPoint(e.clientX, e.clientY); return g && g.classList && g.classList.contains("q") ? {fy: +g.dataset.fy, fx: +g.dataset.fx} : null; };
+  svg.addEventListener("pointerdown", (e) => { drag = {x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false}; try { svg.setPointerCapture(e.pointerId); } catch (x) {} });
+  svg.addEventListener("pointermove", (e) => {
+    if (drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; drag.x = e.clientX; drag.y = e.clientY; svg.classList.add("drag"); $("v3").classList.remove("on"); $("vtop").classList.remove("on"); }
+      if (drag.moved) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; view.yaw = drag.yaw + dx * 0.008; view.pitch = Math.max(0.12, Math.min(Math.PI / 2, drag.pitch + dy * 0.006)); draw(); }
+      return;
+    }
+    const q = target(e); if (!q) return; cur = q; moveHover(q.fy, q.fx); readout();
+  });
+  const end = (e) => {
+    if (!drag) return; const moved = drag.moved; drag = null; svg.classList.remove("drag");
+    if (!moved) { const q = target(e); if (q) { cur = q; pinned = {t: ti, ...q}; savePin(); draw(); readout(); } }
+  };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", () => { drag = null; svg.classList.remove("drag"); });
+  setView(VIEW3);
+  setTrials(S.trials.indexOf(PILOT.trials));
+  pinned = {t: ti, fy: idx(PILOT.pop, S.pops), fx: idx(PILOT.gap, S.gaps)}; readout(); draw();
+});
+</script>
+</body></html>

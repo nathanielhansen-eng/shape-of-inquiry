@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Shape of Inquiry</title>
+<meta name="description" content="Language-model research labs in fixed scientific worlds under different communication networks and interventions: every run, replayable, with the agents' notebooks.">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="wrap">
+<div class="cover">
+<div class="series">Synthetic Networked Research Institutes · Cosmos Institute AI × Truth-Seeking</div>
+<h1>The Shape of Inquiry</h1>
+<p class="lede">Eight AI research labs, a hidden right answer, and forty rounds of experiments. We held the scientific world fixed and changed only who hears whose results, then tried rescuing a community that had locked in on the worse method. Every run is here, round by round, with the agents' own notebooks and posts.</p>
+</div>
+
+<div class="doors">
+  <a href="tutorial/index.html"><div class="card"><h3>Tutorial</h3><p>The network models from Zollman to Rosenstock, Bruner and O'Connor, step by step, ending with World 504.</p></div></a>
+  <a href="runs.html"><div class="card"><h3>Runs</h3><p>All 20 runs: replay any round, open any lab's notebook, compare its choice with Bayes's reading of its evidence.</p></div></a>
+  <a href="about.html"><div class="card"><h3>About &amp; data</h3><p>The design, what it can and can't show, the full event logs, and the code.</p></div></a>
+</div>
+
+<h2>The pilot: four worlds, three networks</h2>
+<p class="note">Each tile: how many of the eight labs tested the uncertain method (truly the better one) in each round, 1 to 40. Blue: the community ended on the better method. Orange: it ended on the worse one. Click a tile to replay the run.</p>
+<div class="tiles" id="pilot" style="grid-template-columns:110px repeat(3,minmax(0,1fr));max-width:720px"></div>
+
+<h2>Rescuing World 504</h2>
+<p class="note">Four continuations of the failed Universal community from its saved state after round 5, when no lab was testing the uncertain method. The shaded band marks the intervention.</p>
+<div class="tiles" id="rescue" style="grid-template-columns:110px repeat(4,minmax(0,1fr))"></div>
+
+<h2>A prize for being right</h2>
+<p class="note">Four more continuations from the same saved state. If the uncertain method turns out to be the better one, a prize is divided among the labs in proportion to how much each tested it from round 6 on: a version of the priority rule (Kitcher 1990). The prize ran to round 40. Under the 150-point prize one lab kept testing alone and left most of its results out of its posts; in the last run only shared trials counted.</p>
+<div class="tiles" id="prize" style="grid-template-columns:110px repeat(4,minmax(0,1fr))"></div>
+
+<p class="note" style="margin-top:22px">World 504 was picked out after we saw the results of all four worlds. It is an existence proof that network structure and interventions can change which method language-agent communities settle on, not an estimate of how often. See <a href="about.html">About</a>.</p>
+<footer>Nat Hansen · Cosmos Institute AI × Truth-Seeking grant · <a href="about.html#cite">How to cite</a></footer>
+</div>
+<script src="assets/common.js"></script>
+<script>
+nav("index.html");
+const REG = [["universal", "Universal"], ["chosen", "Free choice"], ["ring", "Imposed ring"]];
+const PRZ = [["rescue-prize-075", "75 points"], ["rescue-prize-150", "150 points"], ["rescue-prize-300", "300 points"], ["rescue-prize-150-shared", "150, shared trials only"]];
+const RES = [["rescue-unchanged", "Unchanged"], ["rescue-ring", "Late ring"], ["rescue-protected", "Assigned explorer"], ["rescue-bonus", "Temporary bonus"]];
+function tile(r) {
+  const a = document.createElement("a"); a.className = "tile " + (r.final === 8 ? "ok" : "bad"); a.href = "run.html?id=" + r.id;
+  a.title = r.title + (r.final === 8 ? ": ended on the better method" : ": ended on the worse method");
+  a.innerHTML = spark(r.onU, r.window && r.window[0], r.window && Math.min(r.window[1], 40)); return a;
+}
+function label(cls, text) { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; }
+getJSON("data/index.json").then(({runs}) => {
+  const by = Object.fromEntries(runs.map(r => [r.id, r]));
+  const P = document.getElementById("pilot"); P.append(label("", ""));
+  REG.forEach(([, n]) => P.append(label("h", n)));
+  for (const w of [501, 502, 503, 504]) { P.append(label("w", "World " + w)); REG.forEach(([k]) => P.append(tile(by[`w${w}-${k}`]))); }
+  const Q = document.getElementById("rescue"); Q.append(label("", ""));
+  RES.forEach(([, n]) => Q.append(label("h", n)));
+  Q.append(label("w", "World 504")); RES.forEach(([k]) => Q.append(tile(by["w504-" + k])));
+  const Z = document.getElementById("prize"); Z.append(label("", ""));
+  PRZ.forEach(([, n]) => Z.append(label("h", n)));
+  Z.append(label("w", "World 504")); PRZ.forEach(([k]) => Z.append(tile(by["w504-" + k])));
+});
+</script>
+</body></html>
