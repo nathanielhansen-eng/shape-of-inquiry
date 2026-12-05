@@ -6,7 +6,7 @@ pilot (four worlds × three networks) and eight continuations of World 504 (four
 the agents' posts and notebooks, plus the full event logs.
 
 Companion to the essay "Synthetic Networked Research Institutes: The Shape of Inquiry" (Nat Hansen, Cosmos Institute
-AI × Truth-Seeking grant).
+AI × Truth-Seeking grant). How AI systems were used in the project and the essay: [`AI_USE.md`](AI_USE.md).
 
 ## Layout
 
