@@ -1,45 +1,46 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Shape of Inquiry</title>
-<meta name="description" content="Language-model research labs in fixed scientific worlds under different communication networks and interventions: every run, replayable, with the agents' notebooks.">
+<meta name="description" content="Eight agent labs (four Claude Sonnet 5.5 agents, and four GPT-6.1 Terra agents) tried to answer a research question by running forty rounds of experiments and sharing their results according to three different sets of communication rules.">
 <link rel="stylesheet" href="assets/style.css"></head>
 <body><div class="wrap">
 <div class="cover">
-<div class="series">Synthetic Networked Research Institutes · Cosmos Institute AI × Truth-Seeking</div>
+<div class="series">Synthetic Networked Research Institutes · Cosmos Institute AI x Truth Seeking Grant</div>
 <h1>The Shape of Inquiry</h1>
-<p class="lede">Eight AI research labs, a hidden right answer, and forty rounds of experiments. We held the scientific world fixed and changed only who hears whose results, then tried rescuing a community that had locked in on the worse method. Every run is here, round by round, with the agents' own notebooks and posts.</p>
+<p class="lede">If you put AI agents together, they start talking to each other a lot. Is more communication good for truth seeking? We built a study to test how LLM agents behave inside different types of research networks: Eight agent labs (four Claude Sonnet 5.5 agents, and four GPT-6.1 Terra agents) tried to answer a research question by running forty rounds of experiments and sharing their results according to three different sets of communication rules: Universal (Zollman’s “complete” network: every lab receives every other lab’s posts), Free Choice (each lab picks which labs’ posts it receives each round), and Imposed Ring (each lab receives posts only from its two fixed neighbors).</p>
 </div>
 
 <div class="doors">
-  <a href="tutorial/index.html"><div class="card"><h3>Tutorial</h3><p>The network models from Zollman to Rosenstock, Bruner and O'Connor, step by step, ending with World 504.</p></div></a>
-  <a href="runs.html"><div class="card"><h3>Runs</h3><p>All 20 runs: replay any round, open any lab's notebook, compare its choice with Bayes's reading of its evidence.</p></div></a>
-  <a href="about.html"><div class="card"><h3>About &amp; data</h3><p>The design, what it can and can't show, the full event logs, and the code.</p></div></a>
+  <a href="tutorial/index.html"><div class="card"><h3>Tutorial</h3><p>In influential early studies on network structure, the philosopher Kevin Zollman modeled scientists as myopic Bayesian agents. Philosophers Sarita Rosenstock, Justin Bruner, and Cailin O’Connor made a map of where the Zollman effect appears in “parameter space”.</p></div></a>
+  <a href="runs.html"><div class="card"><h3>Runs</h3><p>You can replay any run round by round, with each lab’s posts and notebooks.</p></div></a>
+  <a href="about.html"><div class="card"><h3>About &amp; data</h3><p>Code, prompts, and full logs of the pilot and the further studies we ran.</p></div></a>
 </div>
 
-<h2>The pilot: four worlds, three networks</h2>
-<p class="note">Each tile: how many of the eight labs tested the uncertain method (truly the better one) in each round, 1 to 40. Blue: the community ended on the better method. Orange: it ended on the worse one. Click a tile to replay the run.</p>
+<h2>World 504</h2>
+<p class="note">We organized the pilot around pre-generated “worlds” (using four random seeds, 501–504). Using the same world in all three communication structures means that whenever a lab makes the same choice of which Method to experiment on in two different structures, it gets the exact same experimental results. In three of the four worlds (501–503), all of the different network structures ended up converging on the better theory, but in World 504, two of the network structures, Universal (in which all agents communicate with each other) and Free Choice, ended up converging on the worse theory, while the Imposed Ring structure that restricts communication converged on the better theory.</p>
+<p class="note">The line shows how many of the eight labs test Method B each round. Blue: ended up converging on the better theory. Orange: ended up converging on the worse theory.</p>
 <div class="tiles" id="pilot" style="grid-template-columns:110px repeat(3,minmax(0,1fr));max-width:720px"></div>
 
-<h2>Rescuing World 504</h2>
-<p class="note">Four continuations of the failed Universal community from its saved state after round 5, when no lab was testing the uncertain method. The shaded band marks the intervention.</p>
+<h2>Using World 504 as an Intervention Sandbox</h2>
+<p class="note">To test different interventions, we rebuilt the failed Universal community as it was after round 5, when every lab had stopped testing Method B. Starting from that layout, we ran four continuations through round 40: a control, an Imposed Ring, an assigned “explorer” lab that would test Method B, and a temporary bonus incentive to labs that chose whichever method fewer labs had chosen the round before. Of those interventions, only two restarted inquiry in World 504: the assigned explorer, and the incentives to experiment on the less explored option. And only one, the assigned explorer, resulted in the research network converging on the better theory when the intervention was removed.</p>
 <div class="tiles" id="rescue" style="grid-template-columns:110px repeat(4,minmax(0,1fr))"></div>
 
-<h2>A prize for being right</h2>
-<p class="note">Four more continuations from the same saved state. If the uncertain method turns out to be the better one, a prize is divided among the labs in proportion to how much each tested it from round 6 on: a version of the priority rule (Kitcher 1990). The prize ran to round 40. Under the 150-point prize one lab kept testing alone and left most of its results out of its posts; in the last run only shared trials counted.</p>
+<h2>Diluting the prize share</h2>
+<p class="note">A different intervention, based on Kitcher (1990), rewards labs for being right and being in the minority; in effect for finding a neglected approach to a problem. To test a version of Kitcher’s idea, we ran another intervention that started at round 5 (when the labs have settled on the worse theory) and informed the labs that after the final round the truth would be revealed, and that if Method B were the better method a prize would be divided among them in proportion to how many trials of B each had run from round 6 on. We ran this intervention with three different sizes of prize (75, 150, and 300). In the 150-point prize, one lab kept testing Method B almost to the end of the trial, but kept its results to itself, only attaching 2 of its 25 results to the posts it shared. In its notebook, it says “prize-share dilution” is one reason not to share. We ran a version of the 150-point prize that instructed labs that their experiments on the better method would only count towards the prize if they posted their results on the round that they ran them. With that design, all of the eight labs converged on the better Method B.</p>
 <div class="tiles" id="prize" style="grid-template-columns:110px repeat(4,minmax(0,1fr))"></div>
 
-<p class="note" style="margin-top:22px">World 504 was picked out after we saw the results of all four worlds. It is an existence proof that network structure and interventions can change which method language-agent communities settle on, not an estimate of how often. See <a href="about.html">About</a>.</p>
-<footer>Nat Hansen · Cosmos Institute AI × Truth-Seeking grant · <a href="about.html#cite">How to cite</a></footer>
+<p class="note" style="margin-top:22px">We focused on World 504 after inspecting the outcomes of our test worlds. The results of four worlds can’t tell us how often the Zollman effect occurs with LLM agents or support generalizations across models and parameter settings. What we were looking for is a proof of existence of network structure affecting theory choice for LLM agents, which World 504 and the comparisons across network structure give us. See <a href="about.html">About</a>.</p>
+<footer>Nat Hansen &amp; Ángel Pinillos · Cosmos Institute AI x Truth Seeking Grant · <a href="about.html#cite">How to cite</a></footer>
 </div>
 <script src="assets/common.js"></script>
 <script>
 nav("index.html");
-const REG = [["universal", "Universal"], ["chosen", "Free choice"], ["ring", "Imposed ring"]];
-const PRZ = [["rescue-prize-075", "75 points"], ["rescue-prize-150", "150 points"], ["rescue-prize-300", "300 points"], ["rescue-prize-150-shared", "150, shared trials only"]];
-const RES = [["rescue-unchanged", "Unchanged"], ["rescue-ring", "Late ring"], ["rescue-protected", "Assigned explorer"], ["rescue-bonus", "Temporary bonus"]];
+const REG = [["universal", "Universal"], ["chosen", "Free Choice"], ["ring", "Imposed Ring"]];
+const PRZ = [["rescue-prize-075", "75"], ["rescue-prize-150", "150"], ["rescue-prize-300", "300"], ["rescue-prize-150-shared", "150 with sharing condition"]];
+const RES = [["rescue-unchanged", "Control"], ["rescue-ring", "Late Imposed Ring"], ["rescue-protected", "Assigned explorer"], ["rescue-bonus", "Temporary bonus"]];
 function tile(r) {
   const a = document.createElement("a"); a.className = "tile " + (r.final === 8 ? "ok" : "bad"); a.href = "run.html?id=" + r.id;
-  a.title = r.title + (r.final === 8 ? ": ended on the better method" : ": ended on the worse method");
+  a.title = r.title + (r.final === 8 ? ": ended up converging on the better theory" : ": ended up converging on the worse theory");
   a.innerHTML = spark(r.onU, r.window && r.window[0], r.window && Math.min(r.window[1], 40)); return a;
 }
 function label(cls, text) { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; }
