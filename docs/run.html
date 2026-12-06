@@ -30,13 +30,13 @@
       </div>
       <svg id="net" viewBox="0 0 680 450" role="img" aria-label="The labs and who received whose results this round"></svg>
       <div class="legend">
-        <span><i style="background:var(--b)"></i>chose the uncertain method</span>
-        <span><i style="background:var(--card)"></i>chose the known method</span>
-        <span>labels: uncertain-method successes/trials the lab held when it chose</span>
+        <span><i style="background:var(--b)"></i>tested the uncertain method</span>
+        <span><i style="background:var(--card)"></i>tested the known method</span>
+        <span>labels: successes/trials for the uncertain method that the lab held when it chose</span>
         <span>lines: who received whose posts this round</span>
         <span id="lg-extra"></span>
       </div>
-      <svg id="strip" viewBox="0 0 640 96" role="img" aria-label="Labs on the uncertain method each round; click to jump"></svg>
+      <svg id="strip" viewBox="0 0 640 96" role="img" aria-label="Labs testing the uncertain method each round; click to jump"></svg>
       <div class="note" style="margin-top:2px" id="stripnote"></div>
     </div>
     <div class="card" style="margin-top:14px" id="bayescard" hidden>
@@ -47,8 +47,8 @@
     </div>
     <div class="card" style="margin-top:14px">
       <h3>All labs, this round</h3>
-      <div style="overflow-x:auto"><table class="tbl" id="tbl"><thead><tr><th>Lab</th><th>Model</th><th>Chose</th><th>Result</th><th>Held</th><th title="Probability the uncertain method is the better one, given the evidence held, from even odds">Bayes</th><th>Received from</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">Bayes: the probability that the uncertain method is the better one, given exactly the evidence the lab held, starting from even odds. A posterior-greedy reference picks the uncertain method when this is at least 0.5. <span class="diff">◆</span> marks a choice that differs from that rule.</p>
+      <div style="overflow-x:auto"><table class="tbl" id="tbl"><thead><tr><th>Lab</th><th>Model</th><th>Chose</th><th>Result</th><th>Held</th><th title="Credence that the uncertain method is the better one, given the evidence held, from even odds">Bayes</th><th>Received from</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Bayes: the credence a myopic Bayesian agent would have that the uncertain method is the better one, given the evidence the lab held, starting from even odds. A myopic Bayesian agent tests the uncertain method when this credence is at least 0.5. <span class="diff">◆</span> marks a choice that differs from that rule.</p>
     </div>
   </div>
   <div class="card insp" id="insp"></div>
@@ -125,7 +125,7 @@ function drawStrip() {
   const ticks = [1]; for (let r = 10; r <= T; r += T > 60 ? 20 : 10) ticks.push(r);
   ticks.forEach(r => svg.append(el("text", {x: x0 + (r - .5) * w, y: 93, "text-anchor": "middle", "font-size": 10, "font-family": "var(--sans)", fill: "var(--muted)"}, r)));
   svg.onclick = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); go(Math.max(1, Math.min(done(), Math.floor((q.x - x0) / w) + 1))); };
-  $("stripnote").textContent = `Labs on the uncertain method each round (of ${n}). Click to jump. Keys: ← → to step, space to play. With sound on, each lab has its own note, panned to where it sits on the circle: bright for the uncertain method, low and muted for the known one; the community darkens when it locks in and resolves when all ${n} agree.`;
+  $("stripnote").textContent = `Labs testing the uncertain method each round (of ${n}). Click to jump to a round. Keys: ← → to step, space to play. With sound on, each lab has its own note, panned to its place on the circle. A lab testing the uncertain method plays a high note, and a lab testing the known method plays a low, muted one. The chord turns darker when the labs settle on one method and resolves when all ${n} test the uncertain method.`;
 }
 
 // Labs on the better method, this run against the idealized reference: the spread over many simulated worlds
@@ -160,7 +160,7 @@ function drawTable() {
   D.labs.forEach((lab, i) => {
     const tr = h("tr", i === SEL ? "sel" : "");
     const td = (x) => { const c = h("td"); if (x instanceof Node) c.append(x); else c.textContent = x; tr.append(c); return c; };
-    td(lab); td(D.models[i].replace("Claude ", "").replace("GPT ", ""));
+    td(lab); td(D.models[i].replace("Claude ", ""));
     if (!row) { td("–"); td("–"); td(D.archive[i] + "/" + D.archive_trials + " (archive)"); td("–"); td("–"); }
     else {
       const ch = h("span"); const d = h("span", "dot" + (row.c[i] === "U" ? " u" : "")); ch.append(d, " " + meth(row.c[i]).replace("Method ", ""));
@@ -178,23 +178,23 @@ function drawInspector() {
   const box = $("insp"); box.replaceChildren();
   const lab = D.labs[SEL];
   box.append(h("h3", null, `${lab} · ${D.models[SEL]}`));
-  box.append(h("div", "note", "Choices across the run (blue: uncertain method). Click a round."));
+  box.append(h("div", "note", "Choices across the run (blue: the uncertain method). Click a round to jump to it."));
   const tl = h("div", "timeline");
   D.rounds.forEach((row, k) => { const s = h("span", (row.c[SEL] === "U" ? "u" : "") + (k + 1 === R ? " cur" : "")); s.title = `Round ${k + 1}: ${meth(row.c[SEL])}`; s.onclick = () => go(k + 1); tl.append(s); });
   box.append(tl);
   if (R === 0) {
     const dl = h("dl", "facts"); dl.append(h("dt", null, "Private archive"), h("dd", null, `${D.archive[SEL]}/${D.archive_trials} successes for ${D.U}`));
-    box.append(h("div", "lbl", "Start"), dl, h("p", "note", `Before round 1 each lab holds only its own archive of ${D.archive_trials} trials of the uncertain method. Step forward to see its choices, posts and notebook.`));
+    box.append(h("div", "lbl", "Start"), dl, h("p", "note", `Before round 1, each lab has only its own private archive of ${D.archive_trials} trials of the uncertain method. Step forward to see its choices, posts and notebook.`));
     return;
   }
   const row = D.rounds[R - 1], pr = row.p[SEL], ch = row.c[SEL];
   const dl = h("dl", "facts");
   const add = (k, v) => dl.append(h("dt", null, k), h("dd", null, v));
-  add("Chose", meth(ch) + (ch === "U" ? " (uncertain)" : " (known)") + (isAssigned(SEL, R) ? ", assigned by the institute" : ""));
+  add("Chose", meth(ch) + (ch === "U" ? " (uncertain)" : " (known)") + (isAssigned(SEL, R) ? ", assigned" : ""));
   add("Result", `${row.s[SEL]} successes in ${D.batch} trials`);
   add("Held when choosing", `${row.h[SEL][0]}/${row.h[SEL][1]} for ${D.U}`);
   add("Bayes's reading", `${pr.toFixed(3)} that ${D.U} is the better method`);
-  if (!isAssigned(SEL, R)) add("Posterior-greedy rule", greedy(pr) === ch ? `same choice (${meth(greedy(pr))})` : `would have chosen ${meth(greedy(pr))}`);
+  if (!isAssigned(SEL, R)) add("Myopic Bayesian choice", greedy(pr) === ch ? `same choice (${meth(greedy(pr))})` : `would have chosen ${meth(greedy(pr))}`);
   if (META && META.reference && META.reference.c[R - 1]) add("Reference lab, same world", `chose ${meth(META.reference.c[R - 1][SEL])}`);
   add("Received posts from", row.src[SEL].length ? row.src[SEL].map(j => D.labs[j]).join(", ") : "nobody");
   if (row.bonus) add("Bonus", row.bonus[SEL] ? `yes, +${row.bonus[SEL]}` : "no");
@@ -211,7 +211,7 @@ function drawInspector() {
     box.append(h("div", "att", `Attached ${post.a.length} record${post.a.length > 1 ? "s" : ""}: ${o} its own, ${f} forwarded from other labs`));
   }
   const nb = row.nb[SEL];
-  box.append(h("div", "lbl", "Notebook (private; never shown to other labs)"));
+  box.append(h("div", "lbl", "Notebook (private, not shown to other labs)"));
   box.append(h("div", "txt" + (nb ? "" : " empty"), nb || "(no notebook entry)"));
 }
 
@@ -277,7 +277,7 @@ function fromEvents(meta, ev) {
 }
 function describeRule(meta) {
   const s = meta.spec, r = meta.rule, parts = [];
-  parts.push({universal: "Everyone reads everyone.", chosen: "Labs choose whom to read.", ring: "Ring: each lab reads its two neighbours.", lateRing: `Everyone reads everyone, then a ring from the delivery of round ${r.ring_from}.`}[s.network]);
+  parts.push({universal: "Universal: everyone reads everyone.", chosen: "Free Choice: labs choose whom to read.", ring: "Imposed Ring: each lab reads its two neighbors.", lateRing: `Universal, then an Imposed Ring from the delivery of round ${r.ring_from}.`}[s.network]);
   if (r.explorer) parts.push(`${r.explorer.labs.length > 1 ? r.explorer.labs.slice(0, -1).join(", ") + " and " + r.explorer.labs.slice(-1) : r.explorer.labs[0]} assigned ${r.explorer.method} in rounds ${r.explorer.window[0]}–${r.explorer.window[1]}.`);
   if (r.bonus) parts.push(`Bonus of ${r.bonus.points} for the method fewer labs chose the round before, rounds ${r.bonus.window[0]}–${r.bonus.window[1]}.`);
   return parts.join(" ");
@@ -341,7 +341,7 @@ if (LIVE) {
     if (META.rule.bonus) $("lg-extra").innerHTML = '<b style="color:var(--gold)">+</b> bonus this round';
     $("dl").href = LIVE + "live_events.jsonl";
     BANDS = bandsFor(META.spec);
-    bayesKey(true, "The dashed line is the engine's posterior-greedy reference run on this exact world: the same private archives and the same outcome for every experiment, with no model. The shaded band and grey line are the same reference over 2,000 simulated worlds with these settings. Blue is what the agents are doing.");
+    bayesKey(true, "The dashed line shows myopic Bayesian agents in this exact world: the same private archives and the same outcome for every experiment, with no language model. The shaded band and grey line show the same Bayesian agents over 2,000 simulated worlds with these settings. The blue line shows the LLM agents.");
     setupControls(); render(); poll();
   }).catch(err => { $("title").textContent = "Live run not found"; $("meta").textContent = `${LIVE}: ${err}. Start it with run_config … --watch.`; });
 } else {
@@ -350,10 +350,10 @@ if (LIVE) {
     const lab = P.get("lab"); if (lab && D.labs.includes(lab)) SEL = D.labs.indexOf(lab);
     $("title").textContent = D.title;
     $("meta").textContent = `Round 40: ${D.final} of 8 labs on the uncertain method · model cost $${D.cost.toFixed(2)}`;
-    $("labels").textContent = `In this world the uncertain method (truly the better one, success rate ${0.5 + D.delta}) was shown to the agents as “${D.U}”; the known method (0.5) as “${D.K}”. The agents were told the uncertain method's rate was either ${0.5 + D.delta} or ${0.5 - D.delta}, with even odds.`;
+    $("labels").textContent = `In this world the uncertain method, which was the better method (success rate ${0.5 + D.delta}), was shown to the agents as “${D.U}”, and the known method (0.5) as “${D.K}”. The agents were told the two equally likely rates for the uncertain method: ${0.5 + D.delta} or ${0.5 - D.delta}.`;
     if (D.kind === "rescue") {
       const c = h("div", "callout");
-      c.textContent = `Rounds 1–5 are the saved Universal run of World 504; this continuation starts at round 6. Intervention: ${D.intervention}`;
+      c.textContent = `Rounds 1–5 are the failed Universal community of World 504, rebuilt as it was after round 5. This continuation starts at round 6. Intervention: ${D.intervention}`;
       $("interv").append(c);
       if (D.assigned) $("lg-extra").innerHTML = '<i style="border:3px solid var(--gold);background:none"></i>assigned lab (rounds 6–15)';
       if (D.bonus_total != null) $("lg-extra").innerHTML = '<b style="color:var(--gold)">+1</b> bonus point this round';
@@ -364,7 +364,7 @@ if (LIVE) {
       }
     } else {   // pilot arms: the spread of idealized labs under the same settings
       BANDS = SOIREF.simulate({labs: 8, batch: 10, archive: 10, gap: D.delta, rounds: D.rounds_total, network: D.regime === "ring" ? "ring" : "universal", reports: "forward"}, 2000, 1, {bands: true});
-      bayesKey(false, "The shaded band and grey line are the engine's posterior-greedy reference over 2,000 simulated worlds with the pilot's settings" + (D.regime === "chosen" ? " (labs choosing sources is shown as everyone reads everyone)" : "") + ". Blue is this run. A single run can sit anywhere in or outside the band; it is one world.");
+      bayesKey(false, "The shaded band and grey line show myopic Bayesian agents over 2,000 simulated worlds with the pilot's settings" + (D.regime === "chosen" ? " (for Free Choice, the Bayesian agents read everyone)" : "") + ". The blue line shows this run. A single run is one world, and it can fall inside or outside the band.");
     }
     $("dl").href = `data/logs/${D.id}.events.jsonl.gz`;
     setupControls(); render();

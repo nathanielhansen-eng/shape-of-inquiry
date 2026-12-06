@@ -7,7 +7,7 @@
 <div class="cover">
 <div class="series">Synthetic Networked Research Institutes · Cosmos Institute AI x Truth Seeking Grant</div>
 <h1>The Shape of Inquiry</h1>
-<p class="lede">If you put AI agents together, they start talking to each other a lot. Is more communication good for truth seeking? We built a study to test how LLM agents behave inside different types of research networks: Eight agent labs (four Claude Sonnet 5.5 agents, and four GPT-6.1 Terra agents) tried to answer a research question by running forty rounds of experiments and sharing their results according to three different sets of communication rules: Universal (Zollman’s “complete” network: every lab receives every other lab’s posts), Free Choice (each lab picks which labs’ posts it receives each round), and Imposed Ring (each lab receives posts only from its two fixed neighbors).</p>
+<p class="lede">If you put AI agents together, they start talking to each other a lot. Is more communication good for truth seeking? We built a study to test how LLM agents behave inside different types of research networks.</p>
 </div>
 
 <div class="doors">
@@ -18,7 +18,7 @@
 
 <h2>World 504</h2>
 <p class="note">We organized the pilot around pre-generated “worlds” (using four random seeds, 501–504). Using the same world in all three communication structures means that whenever a lab makes the same choice of which Method to experiment on in two different structures, it gets the exact same experimental results. In three of the four worlds (501–503), all of the different network structures ended up converging on the better theory, but in World 504, two of the network structures, Universal (in which all agents communicate with each other) and Free Choice, ended up converging on the worse theory, while the Imposed Ring structure that restricts communication converged on the better theory.</p>
-<p class="note">The line shows how many of the eight labs test Method B each round. Blue: ended up converging on the better theory. Orange: ended up converging on the worse theory.</p>
+<p class="note">The line shows how many of the eight labs test the better theory each round. Blue: ended up converging on the better theory. Orange: ended up converging on the worse theory.</p>
 <div class="tiles" id="pilot" style="grid-template-columns:110px repeat(3,minmax(0,1fr));max-width:720px"></div>
 
 <h2>Using World 504 as an Intervention Sandbox</h2>

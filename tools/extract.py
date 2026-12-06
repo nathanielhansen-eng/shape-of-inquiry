@@ -16,24 +16,23 @@ from redact_logs import redact_lines  # noqa: E402
 SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "runs/pilot")   # the engine's runs/pilot folder
 OUT = pathlib.Path(__file__).resolve().parent.parent / "docs" / "data"
 LABS = [f"lab-{i:02d}" for i in range(1, 9)]
-REGIMES = {"universal": "Universal", "chosen": "Free choice", "ring": "Imposed ring"}
+REGIMES = {"universal": "Universal", "chosen": "Free Choice", "ring": "Imposed Ring"}
 BRANCHES = {  # folder -> (title, intervention text, window)
-    "branch-unchanged": ("Unchanged (control)", "No change: universal reception continues.", None),
-    "branch-ring": ("Late ring", "From round 7 each lab receives only its two ring neighbours' posts.", [7, 40]),
-    "branch-protected": ("Assigned explorer", "lab-01 is assigned the uncertain method in rounds 6–15; the others are told.", [6, 15]),
-    "branch-bonus": ("Temporary bonus", "In rounds 6–15 a lab earns 1 bonus point for choosing the method fewer labs chose the round before (none on a 4–4 split).", [6, 15]),
+    "branch-unchanged": ("Control", "A control: every lab continues to receive every other lab’s posts.", None),
+    "branch-ring": ("Late Imposed Ring", "From round 7, each lab receives posts only from its two fixed neighbors.", [7, 40]),
+    "branch-protected": ("Assigned explorer", "lab-01, the assigned explorer, tests Method B in rounds 6–15, and the other labs are told about the assignment.", [6, 15]),
+    "branch-bonus": ("Temporary bonus", "In rounds 6–15, a lab earns 1 bonus point for choosing whichever method fewer labs had chosen the round before (no bonus on a 4–4 split).", [6, 15]),
 }
-PRIZE_TEXT = ("From round 6 to round 40: after the final round the state is revealed, and if the uncertain method is the better one a prize "
-              "of {p} points is divided among the labs in proportion to the trials of it each ran from round 6 on{how}. "
-              "Each lab sees its own count and the count for all labs.")
+PRIZE_TEXT = ("From round 6 to round 40. The labs are told that after the final round the truth will be revealed, and that if Method B is the better method "
+              "a prize of {p} points will be divided among them in proportion to how many trials of B each has run from round 6 on{how}. Each lab sees its own count and the count for all labs.")
 PRIZES = {  # folder -> (title, points, only shared trials count)
-    "branch-prize-075": ("Prize, 75 points", 75, False),
-    "branch-prize-150": ("Prize, 150 points", 150, False),
-    "branch-prize-300": ("Prize, 300 points", 300, False),
-    "branch-prize-150-shared": ("Prize, 150 points, shared trials only", 150, True),
+    "branch-prize-075": ("75-point prize", 75, False),
+    "branch-prize-150": ("150-point prize", 150, False),
+    "branch-prize-300": ("300-point prize", 300, False),
+    "branch-prize-150-shared": ("150-point prize with sharing condition", 150, True),
 }
 for _f, (_t, _p, _s) in PRIZES.items():
-    BRANCHES[_f] = (_t, PRIZE_TEXT.format(p=_p, how=", counting a round's trials only if the lab attached that round's result to its post that round" if _s else ""), [6, 40])
+    BRANCHES[_f] = (_t, PRIZE_TEXT.format(p=_p, how=(", counting a round's trials only if the lab posted its results on the round that it ran them" if _s else "")), [6, 40])
 
 def ring_order(world):
     ev = [json.loads(l) for l in open(SRC / f"world-{world:04d}/ring/events.jsonl")]
@@ -83,7 +82,7 @@ def run(world, folder, order):
     fam = {l["id"]: l["model_family"] for l in man["labs"]}
     onU = [row["c"].count("U") for row in rounds]
     out = dict(world=world, U=U, K=K, delta=delta, rounds_total=R, labs=order,
-               models=[{"sonnet": "Claude Sonnet 5.5", "terra": "GPT Terra 6.1"}.get(fam[l], fam[l]) for l in order],
+               models=[{"sonnet": "Claude Sonnet 5.5", "terra": "GPT-6.1 Terra"}.get(fam[l], fam[l]) for l in order],
                archive=[archive[l] for l in order], onU=onU, final=onU[-1],
                cost=round(man.get("cost_usd") or 0, 2), rounds=rounds)
     if folder in PRIZES:      # per round: did each lab attach its own new result; trials counted toward the prize so far
@@ -114,7 +113,7 @@ def main():
                 data.update(id=rid, kind="pilot", regime=f, title=f"World {world} · {REGIMES[f]}")
             else:
                 title, text, window = BRANCHES[f]
-                data.update(id=rid, kind="rescue", regime=f, title=f"World {world} rescue · {title}", intervention=text,
+                data.update(id=rid, kind="rescue", regime=f, title=f"World {world} intervention · {title}", intervention=text,
                             window=window, branch_round=5)
                 if f == "branch-protected":
                     data["assigned"] = {"lab": "lab-01", "rounds": window}

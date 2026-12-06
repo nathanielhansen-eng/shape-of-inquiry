@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parameter space</title>
-<meta name="description" content="A rotatable 3-D map of Rosenstock, Bruner and O'Connor's parameter space: choose trials per round with the slider, then move over the surface to choose a community size and a gap between theories, and pin a setting to run.">
+<meta name="description" content="A 3-D map of Rosenstock, Bruner, and O'Connor's parameter space that you can turn. Choose the number of trials per round with the slider, move over the surface to choose the number of researchers and the gap between theories, and pin a setting to build a run from it.">
 <link rel="stylesheet" href="assets/style.css">
 <style>
 .pgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -29,22 +29,22 @@
 .scale .ramp{flex:0 1 220px;height:10px;border:1px solid var(--line);border-radius:3px}
 </style></head>
 <body><div class="wrap">
-<h1>Where networks go wrong</h1>
-<p class="lede">Choose a research problem: how many trials each scientist runs per round (the slider), how many scientists there are, and how much better the better theory is (move over the surface). Height and colour show how much more often idealized Bayesian scientists on a sparse cycle reach the better theory than the same scientists fully connected: the size of the Zollman effect at that point. Drag to turn the map; click to drop a pin.</p>
+<h1>The bad place in parameter space</h1>
+<p class="lede">Sarita Rosenstock, Justin Bruner, and Cailin O'Connor (2017) made a map of where the Zollman effect appears in parameter space, which is defined by how much better the better theory is, how many experimental trials each researcher conducts per round, and how many researchers are in the network. Choose the number of trials per round with the slider, and move over the surface to choose the number of researchers and the gap between theories. Height and color show how much more often myopic Bayesian agents arranged in a cycle reach consensus on the better theory than the same agents in a complete network. That difference is the size of the Zollman effect at that point. Drag to turn the map, and click to drop a pin.</p>
 <div class="pgrid">
   <div class="card">
     <div class="trow"><label for="tr">Trials per round</label><b id="trv"></b><div class="sl"><input type="range" id="tr" min="0" max="8" step="1"><div class="ticks" id="ticks" aria-hidden="true"></div></div></div>
-    <svg id="map" viewBox="0 0 640 500" role="img" aria-label="3-D parameter-space surface; drag to rotate, move the pointer to read a setting, click to pin it"></svg>
+    <svg id="map" viewBox="0 0 640 500" role="img" aria-label="3-D surface of parameter space. Drag to turn the map, move the pointer to read a setting, and click to pin a setting."></svg>
     <div class="viewbtns sans"><button id="v3">Tilted view</button><button id="vtop">Top view</button><span class="note">Drag the map to turn it.</span></div>
     <div class="scale"><span>cycle worse</span><span class="ramp" id="ramp"></span><span id="scalemax">cycle better</span></div>
     <p class="note" id="mapnote"></p>
   </div>
   <div class="card" id="read" aria-live="polite"></div>
 </div>
-<h2>What the map is, and isn't</h2>
+<h2>What the map shows</h2>
 <div class="prose">
-<p class="note">Each point on the grid is 10,000 simulated communities of the Bala–Goyal / Zollman model in O'Connor's known-method version: one method known to succeed half the time, the other succeeding with probability 0.5 + gap, scientists unsure whether it is 0.5 + gap or 0.5 − gap, uniform random starting credences, every tester running the given number of trials each round, Bayesian updating on its own and its neighbours' results, each choosing whichever method it currently thinks better. A community counts as right when every credence passes 0.9999 for the better theory and wrong when nobody tests it any more. Shares are of settled communities; between computed points the surface and the readout are interpolated, but the trials slider only stops at computed values. Below 10 trials per round the smallest gap (0.0025) is not computed: there it takes hundreds of thousands of rounds to settle. <span id="check"></span></p>
-<p class="note">The language-agent pilot differs in ways the map leaves out: private starting archives, forwarding, two stated possible rates with even odds rather than spread-out priors, a forty-round horizon instead of running until settled, and language models instead of Bayesian agents. The map says where the problem is hard for idealized agents; the <a href="runs.html">runs</a> show what language agents did in one such place.</p>
+<p class="note">Each point on the grid is 10,000 simulated communities of the Bala–Goyal / Zollman model, in O'Connor's version with a known method. Method A is known to succeed half the time. Method B succeeds with probability 0.5 + gap, and the agents are unsure whether its rate is 0.5 + gap or 0.5 − gap. Starting credences are uniform random. Every agent runs the given number of trials each round, updates by Bayes' rule on its own and its neighbors' results, and chooses whichever method it currently thinks is better. A community counts as right when every credence in the better theory passes 0.9999, and as wrong when nobody tests the better theory any more. Shares are of settled communities. Between computed points the surface and the readout are interpolated, but the trials slider stops only at computed values. Below 10 trials per round the smallest gap (0.0025) is not computed, because there it takes hundreds of thousands of rounds for a community to settle. <span id="check"></span></p>
+<p class="note">The setup of our pilot differs from the model behind this map. Labs also run and record trials of Method A, they start with private archives of results, they can forward results they receive, and they choose which of their own results to share. They start with even odds between two stated rates for Method B instead of spread-out priors, and they run for forty rounds instead of until the community settles. And our agents are language agents. So it isn't possible to plot our research networks directly onto this map. The map shows where the problem is hard for idealized agents, and the <a href="runs.html">runs</a> show what language agents did in one such place.</p>
 </div>
 <footer>Simulation code: <code>tools/sweeps/</code> in the repository. <a href="about.html">About the study</a>.</footer>
 </div>
@@ -130,7 +130,7 @@ function draw() {
   if (zc) {
     const top = P(zc.a, zc.b, ZHI); svg.append(el("line", {x1: zc.p.x, y1: zc.p.y, x2: top.x, y2: top.y, stroke: "var(--line)"}));
     for (let z = 0; z <= ZHI; z += 2) { const p = P(zc.a, zc.b, z); svg.append(el("line", {x1: p.x - 4, y1: p.y, x2: p.x, y2: p.y, stroke: "var(--line)"})); svg.append(el("text", {x: p.x - 7, y: p.y + 4, "text-anchor": "end", "font-size": 10.5, "font-family": "var(--sans)", fill: "var(--muted)"}, (z > 0 ? "+" : "") + z)); }
-    svg.append(el("text", {x: Math.max(4, top.x - 30), y: top.y - 12, "text-anchor": "start", "font-size": 11.5, "font-family": "var(--sans)", fill: "var(--ink)"}, "cycle − complete (points)"));
+    svg.append(el("text", {x: Math.max(4, top.x - 30), y: top.y - 12, "text-anchor": "start", "font-size": 11.5, "font-family": "var(--sans)", fill: "var(--ink)"}, "cycle − complete (percentage points)"));
   }
   // axis ticks on the front edges
   const front = (cands) => cands.sort((u, v) => u.d - v.d)[0];
@@ -149,7 +149,7 @@ function draw() {
   const gm = P((nx() - 1) / 2, yEdge, ZLO), pm = P(xEdge, (ny() - 1) / 2, ZLO);
   const og = out(mid, gm), op = out(mid, pm);
   lab(gm, {x: og.x * 2.6, y: og.y * 2.6}, "gap (better theory: 0.5 + gap)", 12, "var(--ink)");
-  lab(pm, {x: op.x * 2.6, y: op.y * 2.6}, "scientists", 12, "var(--ink)");
+  lab(pm, {x: op.x * 2.6, y: op.y * 2.6}, "researchers", 12, "var(--ink)");
   // the pilot
   // Is screen point m (with depth) behind some part of the surface? The surface right over the stem is ignored
   // (the line hangs under it everywhere); only slopes elsewhere, nearer the viewer, hide it.
@@ -179,10 +179,10 @@ function draw() {
   if (cur) moveHover(cur.fy, cur.fx);
   fit();
   $("ramp").style.background = `linear-gradient(90deg, ${colour(ZLO)}, var(--card) 18%, ${colour(ZHI * .8)})`;
-  $("scalemax").textContent = `cycle better (scale to +${ZHI * .8} points)`;
+  $("scalemax").textContent = `cycle better (scale runs to +${ZHI * .8} points)`;
   const have = S.cells[t].flat().filter(Boolean).length;
-  $("mapnote").textContent = have < 2 * nx() ? `Trials ${S.trials[t].toLocaleString()} per round: still being computed (only the 8-scientist row so far).`
-    : `${S.trials[t].toLocaleString()} trial${S.trials[t] > 1 ? "s" : ""} per scientist per round.` + (S.trials[t] === 10 ? " The ringed stem is our pilot (8 labs, gap 0.025)." : "") + (S.trials[t] === 1000 ? " Rosenstock, Bruner and O'Connor's Figure 6 used 1,000." : "");
+  $("mapnote").textContent = have < 2 * nx() ? `${S.trials[t].toLocaleString()} trials per round: still being computed (only the row for 8 researchers so far).`
+    : `${S.trials[t].toLocaleString()} trial${S.trials[t] > 1 ? "s" : ""} per researcher per round.` + (S.trials[t] === 10 ? " The ringed stem marks our pilot (8 labs, gap 0.025)." : "") + (S.trials[t] === 1000 ? " Rosenstock et al.'s map (2017, Figure 6) assumes 1,000." : "");
 }
 function moveHover(fy, fx) {
   const h = $("hov"), e = effAt(ti, fy, fx); if (!h || e == null) return;
@@ -195,17 +195,17 @@ function block(t, fy, fx, title) {
   const d = document.createElement("div");
   const h3 = document.createElement("h3"); h3.textContent = title; d.append(h3);
   const big = document.createElement("div"); big.className = "big";
-  big.innerHTML = `<b>${s.pop}</b> scientists · <b>${s.trials.toLocaleString()}</b> trial${s.trials > 1 ? "s" : ""} per round · better theory succeeds <b>${(0.5 + s.gap).toFixed(4).replace(/0+$/, "")}</b> vs 0.5`;
+  big.innerHTML = `<b>${s.pop}</b> researchers · <b>${s.trials.toLocaleString()}</b> trial${s.trials > 1 ? "s" : ""} per round · better theory succeeds at <b>${(0.5 + s.gap).toFixed(4).replace(/0+$/, "")}</b>, against 0.5`;
   d.append(big);
   const eff = document.createElement("div"); eff.className = "eff"; eff.style.color = e >= .5 ? "var(--gold)" : e <= -.5 ? "var(--b)" : "var(--muted)";
   eff.textContent = (e >= 0 ? "+" : "−") + Math.abs(e).toFixed(1) + " points"; d.append(eff);
-  const lbl = document.createElement("div"); lbl.className = "note"; lbl.textContent = e >= .5 ? "the sparse cycle reaches the better theory more often: a Zollman effect" : e <= -.5 ? "full connection does better here" : "network structure makes almost no difference here"; d.append(lbl);
+  const lbl = document.createElement("div"); lbl.className = "note"; lbl.textContent = e >= .5 ? "the cycle reaches consensus on the better theory more often: a Zollman effect" : e <= -.5 ? "the complete network does better here" : "network structure makes almost no difference here"; d.append(lbl);
   const bars = document.createElement("div"); bars.className = "bars";
   bars.innerHTML = `<div class="bar"><span>Cycle</span><span class="track"><span class="fill" style="display:block;width:${v.cy * 100}%"></span></span><span class="num">${pct(v.cy)}</span></div>
     <div class="bar"><span>Complete</span><span class="track"><span class="fill co" style="display:block;width:${v.co * 100}%"></span></span><span class="num">${pct(v.co)}</span></div>`;
   d.append(bars);
   const sp = document.createElement("div"); sp.className = "note";
-  sp.textContent = `Rounds to agree on the better theory, when they do: cycle about ${rounds(v.rcy)}, complete about ${rounds(v.rco)}.` +
+  sp.textContent = `Rounds to reach consensus on the better theory, when the community reaches it: cycle about ${rounds(v.rcy)}, complete about ${rounds(v.rco)}.` +
     (v.ucy + v.uco > .005 ? ` Not settled within 200,000 rounds: cycle ${pct(v.ucy)}, complete ${pct(v.uco)}.` : "");
   d.append(sp);
   return [d, s];
@@ -213,7 +213,7 @@ function block(t, fy, fx, title) {
 function readout() {
   const R = $("read"); R.replaceChildren();
   if (cur && interp(ti, cur.fy, cur.fx)) R.append(block(ti, cur.fy, cur.fx, "At the pointer")[0]);
-  else { const p = document.createElement("p"); p.className = "note"; p.textContent = "Move the pointer over the surface (or tap it). Click to drop a pin on a setting; drag to turn the map."; R.append(p); }
+  else { const p = document.createElement("p"); p.className = "note"; p.textContent = "Move the pointer over the surface, or tap it, to read a setting. Click to drop a pin, and drag to turn the map."; R.append(p); }
   if (pinned && interp(pinned.t, pinned.fy, pinned.fx)) {
     const [d, s] = block(pinned.t, pinned.fy, pinned.fx, "Pinned" + (pinned.t !== ti ? ` (at ${S.trials[pinned.t].toLocaleString()} trials per round)` : ""));
     d.className = "pin";
@@ -240,7 +240,7 @@ getJSON("data/sweeps.json").then(d => {
   S = d;
   $("tr").max = S.trials.length - 1;
   S.trials.forEach((t, k) => { const s = document.createElement("span"); s.textContent = t.toLocaleString(); s.style.left = (k / (S.trials.length - 1) * 100) + "%"; $("ticks").append(s); });
-  if (S.check) $("check").textContent = `The 1,000-trial slice comes from the same code as our reproduction of Rosenstock, Bruner and O'Connor's (2017) check value (100 scientists, gap 0.001: ${(S.check.complete * 100).toFixed(2)}% complete against their published 99.12%).`;
+  if (S.check) $("check").textContent = `The slice for 1,000 trials per round comes from the same code we used to reproduce a value reported by Rosenstock, Bruner, and O'Connor (2017): with 100 researchers and a gap of 0.001, we get ${(S.check.complete * 100).toFixed(2)}% for the complete network, against their published 99.12%.`;
   $("tr").addEventListener("input", (e) => setTrials(+e.target.value));
   $("v3").onclick = () => setView(VIEW3); $("vtop").onclick = () => setView(VIEWTOP);
   const svg = $("map");
