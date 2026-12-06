@@ -26,7 +26,7 @@ The authors chose the question, the study design, the interventions and the argu
 
 ## 3. What the authors did
 
-- Chose the question: whether the network effects modelled by Zollman appear among language-model research agents, and whether interventions from the philosophy-of-science literature can rescue a stuck community.
+- Chose the question: whether the network effects modeled by Zollman appear among language-model research agents, and whether interventions from the philosophy-of-science literature can rescue a stuck community.
 - Wrote the notes the essay grew from: the alphaXiv news hook, the outline of the argument, and the literature to draw on (Zollman, Rosenstock, Bruner and O'Connor, O'Connor's Cambridge Element).
 - Directed the design of the pilot (two methods with a small gap in success rates, eight labs, three communication rules, fixed "worlds", and a Bayesian comparison in the same setup), working from specifications drafted by Codex (§4) and making the design choices, such as the size of the gap, one run per condition, and the forty-round horizon.
 - Chose the interventions tested in World 504. Ángel Pinillos proposed the Kitcher-style prize. Nat Hansen set its terms: the counts shown to the labs, no mention of Kitcher, and running it to the final round. One run then showed a lab withholding results. Claude Code pointed to Heesen (2017) and suggested a follow-up in which only shared trials count toward the prize. Nat asked for the wording, approved it, and the run went ahead.

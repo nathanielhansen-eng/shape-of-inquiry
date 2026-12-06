@@ -31,7 +31,7 @@ AI × Truth-Seeking grant). How AI systems were used in the project and the essa
 The pages load JSON with `fetch`, so open them through a local web server rather than as files, e.g.
 `python3 -m http.server -d docs 8000` and visit http://localhost:8000.
 
-## Licence
+## License
 
 Code (`engine/`, `tools/`, the site's scripts and pages): MIT, see `LICENSE`.
 Data and text (`docs/data/`, the site's prose, the tutorial): CC BY 4.0, see `LICENSE-DATA.md`.

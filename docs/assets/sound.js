@@ -39,7 +39,7 @@ const SND = (() => {
     } else g.connect(dest);
     return g;
   }
-  function blip(o) {   // one enveloped oscillator, optionally gliding f0 -> f1 and travelling pan -> panTo
+  function blip(o) {   // one enveloped oscillator, optionally gliding f0 -> f1 and traveling pan -> panTo
     const t = AC.currentTime + (o.at || 0), dur = o.dur || 0.2, g = voice(o.dest || BUS, o.pan || 0, o.panTo, t, dur), s = AC.createOscillator();
     s.type = o.type || "sine"; s.frequency.setValueAtTime(o.f0, t);
     if (o.f1) s.frequency.exponentialRampToValueAtTime(o.f1, t + (o.glide || dur * 0.8));

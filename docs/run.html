@@ -341,7 +341,7 @@ if (LIVE) {
     if (META.rule.bonus) $("lg-extra").innerHTML = '<b style="color:var(--gold)">+</b> bonus this round';
     $("dl").href = LIVE + "live_events.jsonl";
     BANDS = bandsFor(META.spec);
-    bayesKey(true, "The dashed line shows myopic Bayesian agents in this exact world: the same private archives and the same outcome for every experiment, with no language model. The shaded band and grey line show the same Bayesian agents over 2,000 simulated worlds with these settings. The blue line shows the LLM agents.");
+    bayesKey(true, "The dashed line shows myopic Bayesian agents in this exact world: the same private archives and the same outcome for every experiment, with no language model. The shaded band and gray line show the same Bayesian agents over 2,000 simulated worlds with these settings. The blue line shows the LLM agents.");
     setupControls(); render(); poll();
   }).catch(err => { $("title").textContent = "Live run not found"; $("meta").textContent = `${LIVE}: ${err}. Start it with run_config … --watch.`; });
 } else {
@@ -364,7 +364,7 @@ if (LIVE) {
       }
     } else {   // pilot arms: the spread of idealized labs under the same settings
       BANDS = SOIREF.simulate({labs: 8, batch: 10, archive: 10, gap: D.delta, rounds: D.rounds_total, network: D.regime === "ring" ? "ring" : "universal", reports: "forward"}, 2000, 1, {bands: true});
-      bayesKey(false, "The shaded band and grey line show myopic Bayesian agents over 2,000 simulated worlds with the pilot's settings" + (D.regime === "chosen" ? " (for Free Choice, the Bayesian agents read everyone)" : "") + ". The blue line shows this run. A single run is one world, and it can fall inside or outside the band.");
+      bayesKey(false, "The shaded band and gray line show myopic Bayesian agents over 2,000 simulated worlds with the pilot's settings" + (D.regime === "chosen" ? " (for Free Choice, the Bayesian agents read everyone)" : "") + ". The blue line shows this run. A single run is one world, and it can fall inside or outside the band.");
     }
     $("dl").href = `data/logs/${D.id}.events.jsonl.gz`;
     setupControls(); render();

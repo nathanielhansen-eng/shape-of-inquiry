@@ -56,7 +56,7 @@ const NS = "http://www.w3.org/2000/svg";
 const el = (t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
 const PILOT = {pop: 8, trials: 10, gap: 0.025};
 const ZLO = -2, ZHI = 10, SUB = 3;          // z range in points (fixed across slices); sub-quads per grid step
-const CX = 330, CY = 250, K = 410, ZS = 0.42; // projection centre, scale, height of the z range in plan units
+const CX = 330, CY = 250, K = 410, ZS = 0.42; // projection center, scale, height of the z range in plan units
 const VIEW3 = {yaw: -2.82, pitch: 0.55}, VIEWTOP = {yaw: 0, pitch: Math.PI / 2};
 let S, ti = 3, view = {...VIEW3}, cur = null, pinned = null;
 
