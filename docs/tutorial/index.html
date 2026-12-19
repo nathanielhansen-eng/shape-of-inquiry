@@ -1010,9 +1010,9 @@ const STEPS = [
   html:()=>{
     const p=binomCdf(3,10,0.5+eps);
     return `
-  <p>Go back to the start, and suppose the first batch of trials had been unlucky: three successes in ten.</p>
-  <p>That can happen even though B is the better theory. With B succeeding ${f2(0.5+eps)} of the time, ten trials produce three or fewer successes about ${(p*100).toFixed(p<0.1?1:0)}% of the time.</p>
-  <p>Both scientists who see the result lose confidence in B, and now nobody's credence is above one half. Because they are myopic, they stop testing B when they believe it is inferior, and since everyone already knows how well A works, no new evidence arrives. The community settles on what turns out to be the worse theory.</p>
+  <p>Now suppose that the first group of experimental trials had been unlucky: three successes out of ten instead of seven.</p>
+  <p>That can happen even though B is the better theory. With B succeeding ${f2(0.5+eps)} of the time, ten experimental trials yield three or fewer successes about ${(p*100).toFixed(p<0.1?1:0)}% of the time.</p>
+  <p>In this unlucky situation, both scientists who see those results lose confidence in theory B, and now no scientists' credences are above one half. Because they are myopic, they stop testing B when they believe it is inferior, and the community settles on what turns out to be the worse theory.</p>
   <div class="status" id="status"></div>
   <p>Every scientist here updated correctly on the evidence they saw. Since nobody tests B, the community has no way of discovering the mistake.</p>
   <p>Part 2 asks how the shape of the network changes the chances of a community ending up here.</p>
